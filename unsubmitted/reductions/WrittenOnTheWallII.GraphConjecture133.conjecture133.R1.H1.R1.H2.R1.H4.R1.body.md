@@ -1,0 +1,9 @@
+Reduction of step R1.H1.R1.H2.R1.H4 (C4-free connected graphs, radius 2, path number p >= 6, every center of degree k >= p - 2: show 2 + l <= p).
+
+**Proved in main (compiled Lean, standard axioms).** A counting bound around one center c. Every outer vertex x (not c, not adjacent to c) has indepNeighborsCard x <= k, because the branch structure of radius 2 C4-free graphs is used. Call x heavy when its value is at least p - 2, and let h be the number of heavy outer vertices. Each heavy vertex exceeds p - 3 by at most k - (p - 3). Combining this with the existing branch-partition sum bound gives l <= p - 2 whenever h * (k - (p - 3)) <= p - 2 + (p - 4) * k at some center. main proves this case and turns its failure into a subtraction-free strict inequality at every center.
+
+**H1 (gap exactly 4, p = 6).** Suppose every center has degree >= 4 and 4 + 2k + 3h < h * k at every center, with the other H4 hypotheses (some vertex value > 4, 4n < 2m). Then l <= 4.
+
+**H2 (gap >= 5, p >= 7).** The same residual case with general p: p - 2 + (p - 4)k + (p - 3)h < h * k at every center, plus the H4 hypotheses. Then 2 + l <= p.
+
+**Evidence.** Both are special cases of H4. Exhaustive geng runs (-c -f, edge counts at the density threshold) were filtered by h4stat over all connected C4-free graphs with radius 2 and 2m > 4n: n = 15 and 16 are complete, and n = 17 is complete for 1 of 5 residue classes. In that range no graph satisfies the H4 hypotheses at all: the count is 0 for every p, and in fact no graph has a vertex with value >= p - 1. So H1 and H2 hold vacuously there. Simulated annealing on n = 16, 20 and 24 maximized 2m - (p - 2)n with p >= 6 and radius 2. It never reached the density condition (best slack -16, -20, -28). Caveat: this is small-n evidence only. No counterexample was found and there is no proof of either residual case.
