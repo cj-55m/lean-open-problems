@@ -1,0 +1,9 @@
+**LeinsterGroup.infinitely_many_leinster_groups.R1: if there are infinitely many Mersenne primes, then there are infinitely many Leinster groups**
+
+What `main` proves: `H1 → H2 → ¬∃ n, ∀ G : Type, [Group G] [Fintype G], IsLeinster G → card G < n`, without sorry.
+Proof: suppose N bounds the orders. H2 gives a Mersenne exponent p > N+1. H1 makes m = 2^(p-1)(2^p-1) perfect. The cyclic group `Multiplicative (ZMod m)` of order m is then Leinster: in a cyclic group the normal subgroups correspond one-to-one with the divisors of m, so their orders sum to sigma(m) = 2m. This is Leinster 2001; the proof is copied from the site lemma `cyclic_of_perfect_is_leinster`. Finally m ≥ 2^p - 1 ≥ p > N, which contradicts the bound.
+H1 (classical, Euclid, Elements IX.36): if 2^p - 1 is prime, then 2^(p-1)(2^p-1) is perfect. It is proved in the file as `H1_holds`, using multiplicativity of sigma and a geometric sum, so the H1 step closes at once. It is a separate hypothesis only because the lint requires 2 to 4 hypotheses.
+H2 (open): the Mersenne prime conjecture, `{p | (2^p - 1).Prime}.Infinite`. Only 52 Mersenne primes are known.
+Significance: modest. The file makes formal, and checks by machine, the folklore reduction that is the only known route to infinitely many Leinster groups: cyclic groups of perfect order (T. Leinster, "Perfect numbers and groups", 2001). Known non-nilpotent Leinster groups come in sporadic examples only (De Medts and Maróti 2013; Baishya and Das 2020). So proving the target from H2 alone would not be a new idea; the open content is all in H2.
+Sanity check: p = 2, 3, 5, 7 give m = 6, 28, 496, 8128, the first four perfect numbers. Z_6 is the smallest Leinster group: its normal subgroups have orders 1, 2, 3, 6, which sum to 12 = 2·6.
+Gate: oma_check_reduction.sh LeinsterGroup.infinitely_many_leinster_groups.R1 gives VERDICT: PASS (lint ok, compiles, axioms: propext, Classical.choice, Quot.sound).

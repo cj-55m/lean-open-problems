@@ -1,0 +1,14 @@
+Reduction R1 of the Fan–Raspaud conjecture (Fan and Raspaud 1994). The conjecture says every bridgeless cubic graph has three perfect matchings with no edge common to all three. The file proves the conjecture for every bridgeless cubic graph that has two perfect matchings sharing at most two edges. The remaining snarks are split by oddness into two hypotheses.
+
+- **Proved in the file (no sorry):**
+  - `avoid_two`: the strong Petersen theorem (Schönberger 1934; see also Plesník 1972). A bridgeless cubic graph has a perfect matching avoiding any set of at most two prescribed edges.
+    - The proof applies Mathlib's Tutte theorem to G minus those edges. Each odd component sends at least 3 edges out, because a cut of size 1 would be a bridge and the cut size has the same parity as 3|A|. Each vertex of U absorbs at most 3 of these edges, and the deleted edges add at most 4 ordered pairs. That gives 3·odd ≤ 3|U| + 4.
+    - Parity then gives odd ≤ |U|, using odd ≡ |V| − |U| (mod 2) and the fact that a cubic graph has an even number of vertices.
+  - `of_two_pm`: if two perfect matchings M₁, M₂ share at most 2 edges, take M₃ from `avoid_two` applied to M₁ ∩ M₂. Then M₁, M₂, M₃ is a Fan–Raspaud triple.
+  - `class_one`: a 3-edge-colourable cubic graph satisfies the conclusion, because its colour classes are three disjoint perfect matchings. This case needs no bridgelessness.
+  - Together these cover all Class 1 graphs and some snarks, for example the Petersen graph, where any two distinct perfect matchings share exactly one edge.
+- **H1:** the conclusion for snarks (bridgeless, cubic, not 3-edge-colourable) in which every two perfect matchings share at least 3 edges and that have a perfect matching F with at most 2 odd components in G − F, i.e. oddness 2. The hypothesis is literally a special case of the target statement. It is known: Máčajová and Škoviera, "Fano colourings of cubic graphs and the Fulkerson conjecture", Theoret. Comput. Sci. 349 (2005), prove Fan–Raspaud for bridgeless cubic graphs of oddness 2.
+- **H2:** the same, but every perfect matching leaves more than 2 odd components (oddness at least 4). This is the open part. Partial results exist in the literature, for example for some classes of oddness-4 graphs and for graphs with small resistance, but there is no general proof.
+- `main : H1 → H2 → fan_raspaud` splits the cases as follows: Class 1, then two perfect matchings sharing at most 2 edges, then oddness at most 2 versus more than 2.
+- **Gate:** `oma_check_reduction.sh …fan_raspaud.R2` gives VERDICT: PASS. Lint is ok, there are 0 sorry, and the axioms are propext, Classical.choice and Quot.sound. No extra definitions are used beyond H1/H2; the oddness set is written inline as odd connected components of `G.deleteEdges F.edgeSet`.
+- **Relation to open PR #16798 (fan_raspaud.R1, another participant):** different content; this file is submitted as R2.

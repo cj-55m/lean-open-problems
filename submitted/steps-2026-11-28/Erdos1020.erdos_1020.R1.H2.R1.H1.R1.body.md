@@ -1,0 +1,15 @@
+Reduction of the merged site step Erdos1020.erdos_1020.R1.H2.R1.H1 (the reduction credited to rickmanelius). That step is the Erdős matching bound in Frankl's 2013 range: for r ≥ 3, k ≥ 3 and n ≥ (2k-1)r - k + 1, f(n,r,k) ≤ max(C(rk-1,r), C(n,r) - C(n-k+1,r)).
+
+**Proved in Lean (no sorry; axioms propext, Classical.choice, Quot.sound only).** For each r, the star bound at the single point n0(r) = (2k-1)r - k + 1, for every uniformity 3..r, implies the star bound for every n ≥ n0(r) (`OMA.SH.from_points`). Components:
+1. **Shifting** (`exists_shifted`). The (i,j)-shift, Mathlib's `UV.compression {i} {j}`, keeps the size and the uniformity. It also keeps the absence of a k-matching (`nomatch_compression`: apply the transposition (i j) to every edge of a matching of the shifted family). It strictly lowers the total weight Σ_A Σ_{x∈A} x, so iterating it ends in a family stable under all shifts with i < j.
+2. **Upward induction** (`trace_step`, `support_step`). Let F be shifted and r-uniform with no k-matching, and let F_m be its edges inside [m]. Then |F_(m+1)| = |F_m| + |L_m|, where L_m is the link of the top vertex m. L_m is a shifted (r-1)-uniform family inside [m]. It has no k-matching once m ≥ rk, because the top vertex can be shifted onto k unused vertices (`link_nomatch`). Pascal's rule C(m+1,r) = C(m,r-1) + C(m,r) then carries the star bound from uniformity r-1 on [n0(r-1), n], together with the base point n0(r), to uniformity r on [n0(r), n]. Note that n0(r) - n0(r-1) = 2k-1.
+3. **Graph case r = 2, proved outright for m ≥ 3k-1 = n0(2)** (`eg_shifted`; this is Erdős–Gallai in the star regime). A shifted graph with no k-matching misses some pair {t, 2k-1-t} with t ≤ k-1. Hence every edge meets [t] or lies in [t, 2k-1-t). That gives |G| ≤ C(m,2) - C(m-t,2) + C(2(k-1-t)+1, 2) ≤ C(m,2) - C(m-k+1,2).
+4. **Base points are read off f** by transporting a family supported on [m] to Fin m (`transport`). At n = 5k-2 the star term is the larger one in the max (`clique_le_star`), so H1 can be stated in the conjecture's own form.
+
+**Open hypotheses:** each is a single value of n per (r,k), and both are instances of Frankl's 2013 theorem (JCTA 120), which is not formalized.
+- H1: r = 3, k ≥ 3, the matching conjecture at the point n = 5k-2.
+- H2: r ≥ 4, k ≥ 3, the star bound f ≤ C(n0,r) - C(n0-k+1,r) at the point n0 = (2k-1)r - k + 1.
+
+**Significance:** these are known results, machine-checked here. They are not new mathematics. The open region of the step shrinks from all n ≥ n0(r) to the single point n0(r) for each (r,k). H2 is stated with the star term alone rather than the max. At n0(r) the star term is the larger of the two for 4 ≤ r < 40 and 3 ≤ k < 60 (a numerical check, not done in Lean), and Frankl's theorem gives the star bound there directly.
+
+**Gate:** `oma_check_reduction.sh Erdos1020.erdos_1020.R1.H2.R1.H1.R1 <this file>` printed `VERDICT: PASS — reduction Erdos1020.erdos_1020.R1.H2.R1.H1.R1: lint ok, compiles, standard axioms`. It was run against the merged parent module. The file is 39 KB.

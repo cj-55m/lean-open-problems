@@ -1,0 +1,13 @@
+Reduction of Erdős Problem 912 (h(n) ~ c (n/log n)^(1/2) for some c > 0, where h(n) is the number of distinct exponents in the prime factorization of n!) to two statements about primes only.
+- Notation: D(n) = number of distinct values n/p (floor division) over primes p <= n with n < p*p; g(n) = (n/log n)^(1/2). Both hypotheses write D out in full, because the site lint allows only the H definitions.
+- What `main` proves (H1 -> H2 -> erdos_912):
+  - For p > sqrt(n) the exponent of p in n! is n/p (Legendre), so D(n) <= h(n) <= D(n) + pi(sqrt n). Lemmas D_le_h and h_le_D_add.
+  - pi(sqrt n) = o(g(n)) by Chebyshev (Mathlib Chebyshev.pi_le_log4_mul_div). Lemma small_isLittleO.
+  - An upper bound D(n) <= 12 g(n) for n >= 3, from Chebyshev: split the primes at X = sqrt(n log n). Lemma D_upper.
+  - With H1 and H2 the ratio D/g converges to a limit L >= c > 0. Then h ~ L g by equiv_iff.
+- H1: there is c > 0 with c g(n) <= D(n) eventually. This is the lower half of the Erdős–Selfridge theorem (h(n) is of order (n/log n)^(1/2)), stated for D. It is already proved without sorry: the accepted oma/proofs proof of Erdos912.erdos_912.variants.selfridge (R1.H1 + R1.H2, including its Selberg-sieve bound on prime pairs) gives it once the result is moved from h to D. The file attempts/focus/Erdos912.erdos_912/lib_Dlower_unconditional.lean (errors=0, sorry_decls=0, about 35 s) contains this, with the theorem OMA.Erdos912LibP.D_lower stated exactly as H1. It can be sent as the R1.H1 step proof after this reduction is merged.
+- H2 (open): liminf D(n)/g(n) = limsup D(n)/g(n), so the normalized count of distinct n/p over the large primes does not oscillate. This is the open core of the problem, now stated without factorials or exponents. It is equivalent to counting the k <= sqrt n whose interval (n/(k+1), n/k] contains a prime (lemma D_eq in lib_Dchar.lean).
+- Equivalence: both hypotheses follow from erdos_912 (via D <= h <= D + o(g)), so the reduction loses nothing. Since H1 is proved, the problem rests on H2 alone.
+- Literature: Erdős and Selfridge showed h(n) is of order (n/log n)^(1/2) (Erdős Problem 912; see erdosproblems.com/912). Whether the limit of h(n)/(n/log n)^(1/2) exists is open.
+- Numeric evidence (exact, sieve up to 10^7): D(n)/g(n) = 1.66, 1.88, 2.01, 2.06, 2.04, 2.08 at n = 10^3, 10^4, 10^5, 10^6, 3*10^6, 10^7. This is consistent with a limit near 2 but slowly changing.
+- Gate: oma_check_reduction.sh Erdos912.erdos_912.R2 PASS (lint ok, compiles in about 10 s, standard axioms only).

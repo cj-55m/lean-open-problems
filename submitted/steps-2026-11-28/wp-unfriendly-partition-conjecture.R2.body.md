@@ -1,0 +1,9 @@
+Reduction of the unfriendly partition conjecture (every countable graph has an unfriendly 2-partition) to the cases with vertices of infinite degree.
+Proved inside `main`: every locally finite graph, on any vertex type with no countability needed, has an unfriendly 2-partition. For a finite set F, let S be F together with all neighbours of F. A colouring that minimises the number of monochromatic adjacent pairs inside S is unfriendly at every vertex of F, because recolouring a bad vertex v would lower that count by 2(same - other). Each vertex condition depends only on v and its finitely many neighbours, so it is closed in the compact product space Bool^V (Tychonoff). The finite intersection property then gives a colouring that is unfriendly everywhere.
+Literature: this is the folklore locally finite case. Aharoni, Milner and Prikry, Unfriendly partitions of a graph, JCTB 50 (1990), extend it. It is a known theorem, checked here in Lean, and it is not new mathematics.
+H1: countable graphs with at least one but finitely many vertices of infinite degree. Aharoni, Milner and Prikry (1990) proved this case, but it is not formalized.
+H2: countable graphs with infinitely many vertices of infinite degree. This is the open core. Some subcases are known, for example rayless graphs (Bruhn, Diestel, Georgakopoulos and Sprüssel, 2010), but the general case is open.
+Effect: the conjecture now needs only the graphs that have vertices of infinite degree. All locally finite graphs, including every finite graph, are settled in Lean.
+Numeric check: not applicable (the argument is pure compactness). The finite step is the standard local max-cut argument.
+Gate: oma_check_reduction.sh wp-unfriendly-partition-conjecture.R2 reports PASS (lint ok, compiles, axioms propext/Classical.choice/Quot.sound only).
+Note: another participant's different reduction R1 of this problem was merged first; this independent reduction is submitted as R2.

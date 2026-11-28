@@ -1,0 +1,5 @@
+Proves H1 of ReconstructionConjecture.reconstruction_conjecture.R2 (Kelly 1957): disconnected graphs on at least 3 vertices are reconstructible. Self-contained, Mathlib only, 0 sorry, axioms propext/Classical.choice/Quot.sound.
+Step 1: H is also disconnected. A connected H has two tree leaves (IsTree.exists_ne_and_degree_eq_one), so it has two connected cards, but a disconnected G on at least 3 vertices has at most one.
+Step 2 (Kelly's lemma): the number sC of induced copies of any F with |F| < n is the same for G and H, by double counting the pairs (vertex v, copy avoiding v) over the deck.
+Step 3 (gluing): two graphs with the same number cC of components isomorphic to each connected F are isomorphic. The proof is strong induction: remove matching components, then K is isomorphic to K[S] ⊕g K[Sᶜ].
+Step 4: sC K F = cC K F + sC (K restricted to the components of order > |F|) F. Downward induction on |F|, using Steps 2 and 3, gives cC G = cC H for every F, and Step 3 then gives G isomorphic to H.

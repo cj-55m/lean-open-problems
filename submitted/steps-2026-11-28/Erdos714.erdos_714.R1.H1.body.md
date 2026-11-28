@@ -1,0 +1,5 @@
+**Erdos714.erdos_714.R1.H1: ex(n; K_{3,3}) >= n^{5/3}/4096 for all n >= 512 (Brown 1966 sphere graph, bipartite form)**
+Construction (`graph_bound3`): for an odd prime p and a nonsquare a in ZMod p, the bipartite graph on two copies of F_p^3 with x ~ y iff Q(x - y) = a, Q(v) = v1 v2 + v3^2, padded with isolated vertices, has >= p^4 (p - 1) edges (explicit injection (x, z1 != 0, z3) -> {x, x - (z1, (a - z3^2)/z1, z3)}).
+K_{3,3}-free (`core`): with u, v = x2 - x1, x3 - x1 and y_j = x1 - w_j, polarization gives B(y_j, u) = -Q(u), B(y_j, v) = -Q(v); if u, v are parallel then Q(u) = 0 = B(y1, u), else y2 - y1, y3 - y1 are multiples of n = Pu x Pv (cross product) and the quadratic t -> Q(y1 + t n) - a with three roots forces Q(n) = 0 = B(y1, n).
+Both cases give an isotropic line on the sphere Q = a, impossible since then a = ((y3 e1 - y1 e3)/e1)^2 (`noline`), contradicting a nonsquare.
+Bertrand on m = floor(n^{1/3}/4) >= 2 gives an odd prime p with 2p^3 <= n and n^{1/3} < 4p; then n^{5/3}/4096 <= p^5/4 <= p^4 (p-1). Compiles against OMAReductions.R_Erdos714_erdos_714_R1; axioms propext, Classical.choice, Quot.sound only; 0 sorry; no double quotes or # commands.
