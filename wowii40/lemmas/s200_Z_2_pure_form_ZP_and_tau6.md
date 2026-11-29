@@ -1,6 +1,6 @@
 # s200_Z_2 — Claim Z: the pure form ZP (abstract matching), Claim Z for |T ∩ X|, |T ∩ Y| ≤ 6, and why the acyclicity gap stays open
 
-Author: swarm200 job `w40_Z_2`, 2026-11-28. NOT refereed.
+Author: swarm200 job `w40_Z_2`. NOT refereed.
 Work dir (all scripts and outputs): `<repo>/pipeline/attempts/swarm200/w40_Z_2/` (file names below are relative to it).
 
 **STATUS SUMMARY.** Claim Z and p + nu ≤ f are **NOT proved in general (OPEN)**. No proof of H1, H2 or Conjecture 40. No counterexample.

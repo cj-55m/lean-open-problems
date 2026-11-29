@@ -1,6 +1,6 @@
 # s200_H_2 — Pósa rotation–extension in the class C_m: structure of a stuck configuration, the case |N(R)| = |R| + 1, tests, one refutation
 
-Author: swarm200 job `w40_H_2` (second agent on Theorem H), 2026-11-28. Work dir (all code, outputs): `attempts/swarm200/w40_H_2/`
+Author: swarm200 job `w40_H_2` (second agent on Theorem H). Work dir (all code, outputs): `attempts/swarm200/w40_H_2/`
 (`h2_run.sh` reproduces every computational claim; sources `h2_posa.cpp`, `h2_rule2.cpp`, `h2_lemF.cpp`, `h2_tight.py`).
 
 **Theorem H is NOT proved here.** Status of every item: PROVED / PROVED (conditional) / TESTED / CONJECTURED / REFUTED.

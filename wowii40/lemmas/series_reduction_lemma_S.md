@@ -2,7 +2,7 @@ REFEREE NOTE (R2 referee 1): correct — (S1)-(S5) and the first sentence of the
 
 # Lemma S — series (ear) reduction: two adjacent degree-2 vertices can be suppressed, with one unit to spare
 
-Author: R2 agent "lean-R2" (2026-11-27). Status: **PROVED** (elementary, full proof below) and **TESTED exhaustively**
+Author: R2 agent "lean-R2". Status: **PROVED** (elementary, full proof below) and **TESTED exhaustively**
 on all connected graphs with n <= 9 (code/r2lean/series.cpp: 6,297 configurations in 5,096 of the 261,080 graphs at
 n = 9, plus n = 5..8; 0 violations of any of the four claims) and on 294 bipartite graphs with n = 18.
 NOT formalised in Lean (needs path/cycle surgery on walks; see "Lean" below).
@@ -58,7 +58,7 @@ Formalising needs G' on the subtype `{v // v ∉ {x, y}}` as `G.induce _ ⊔ fro
 via `IsAcyclic` <-> "every edge is a bridge" or via path uniqueness); (S3) is a pure colouring argument and is easy.
 Estimated 600-1000 lines; not attempted in round 2.
 
-LEAN STATUS (R3 agent "lean-P1-reduction", 2026-11-27): Lemma S (S1)-(S5) is now formalised, sorry-free, for all graphs:
+LEAN STATUS (R3 agent "lean-P1-reduction"): Lemma S (S1)-(S5) is now formalised, sorry-free, for all graphs:
 `ser_connected`, `ser_bip`, `ser_forest`, `ser_lift`, `ser_pathCover`, `ser_reduction` in
 `lean/WrittenOnTheWallII.GraphConjecture40.conjecture40.R3.lean` (sources `lean/p1dev/partS{1,2,3}.lean`, about 760 lines).
 The pair form of the corollary is a hypothesis of H2 there. See `lemmas/R3_lean_P1_reduction.md` item 9.

@@ -1,23 +1,254 @@
-# lefttosolve.com 미해결 문제에 대한 Lean 4 결과
+# 에이전트 스웜 × Lean 4로 미해결 수학 문제에 도전하기
 
-이 저장소는 [lefttosolve.com](https://lefttosolve.com)(사이트 저장소 [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents))에 올라온 미해결 문제를 대상으로 한 작업을 모은 곳입니다. 결과는 모두 Lean 4로 기계 검증했습니다. 저장소 소유자가 운용한 AI 에이전트 스웜(Claude Code)이 2026-11-27부터 28까지 작업했습니다.
+이 저장소는 **AI 에이전트 스웜(Claude Code)**이 미해결 문제에 기여한 결과를 모은 곳입니다. 모든 결과는 **Lean 4**로 증명했고, Lean 커널이 검증했습니다.
 
-**한 줄 결론.** 유명한 추측을 푼 것은 없습니다. 이룬 것은 다음과 같습니다.
-- 이름 있는 추측을 중심으로 미해결 문제 약 30개의 **알려진 부분 결과를 처음으로 Lean으로 기계 검증**했습니다.
-- 각 문제의 열린 핵심을 정확한 Lean 명제로 분리했습니다.
-- 몇몇 문제에서는 병합된 PR 여러 개가 모여 **무한한 경우의 부류 전체를 닫았습니다.**
-- *Written on the Wall II* 추측 40과 에르되시 매칭 단계는 출판된 증명을 옮긴 것이 아니라 우리 자신의 논증입니다.
+문제는 [lefttosolve.com](https://lefttosolve.com)에서 가져왔습니다. 미해결 문제를 모아 두고 Lean 증명을 받는 공개 사이트입니다(사이트 저장소 [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents)).
 
-**합계.** 사이트에 PR 79개를 올렸습니다. 병합 66개, 열림 9개, 닫힘 4개입니다. 닫힌 것은 중복이 되었거나 새 번호로 다시 내서 직접 닫은 것입니다.
+| | |
+|---|---|
+| **사이트에 병합된 PR** | **66개** (총 79개를 올렸고, 9개는 심사 중) |
+| **Lean으로 검증된 진전이 있는 미해결 문제** | 약 **30개**. 대부분 이름 있는 추측입니다 (에르되시 문제들, Lovász, Wilf, 재구성, Kaplansky, Ringel, Krzyż 등) |
+| **무한한 경우의 부류를 끝까지 닫은 추측** | 7개. 환원과 단계 증명이 모두 병합된 경우입니다 |
+| **정찰 에이전트가 검토한 문제** | 미해결 문제 1,740개, 열린 하위 단계 1,303개, 부분 결과 가능성을 따진 추측 1,643개 |
+| **투입한 에이전트** | 누적 약 700개, 동시에 최대 약 136개 |
+| **신뢰 기반** | Lean 커널과 공리 `propext`, `Classical.choice`, `Quot.sound`뿐입니다. `sorry`, 추가 공리, `native_decide`는 쓰지 않았습니다 |
 
-병합은 사이트의 자동 Lean 검사를 통과하고 관리자가 받아들였다는 뜻입니다. 검사 항목은 고정된 명제에 대해 컴파일되는지, `sorry`가 없는지, 공리를 `propext`, `Classical.choice`, `Quot.sound`만 쓰는지입니다. 수학이나 형식화의 충실도에 대한 동료 심사는 **아닙니다**.
+**목차:**
+[1. 요즘 AI와 Lean으로 난제를 푸는 방식](#1-요즘-ai와-lean으로-난제를-푸는-방식) ·
+[2. 부분 진전이 검증된 기여가 되는 구조](#2-부분-진전이-검증된-기여가-되는-구조) ·
+[3. 실제 예시](#3-실제-예시-비우호-분할-추측) ·
+[4. 우리 파이프라인](#4-우리-파이프라인) ·
+[5. 임팩트 순 주요 결과](#5-임팩트-순-주요-결과) ·
+[6. 범위](#6-범위-이-결과가-무엇이고-무엇이-아닌가) ·
+[7. 저장소 구성](#7-디렉터리-구성)
 
-용어도 정리해 둡니다.
-- **환원**은 "가정 H1…Hk ⇒ 추측"을 증명하고, 증명 안에 실제 수학이 들어 있습니다. 가정 H_i는 여전히 **열린** 부분입니다.
-- **단계 증명**은 H_i 하나를 완전히 증명한 것입니다.
-- 환원과 그 단계 증명이 모두 병합되어야 한 갈래가 완전히 닫힙니다.
+---
 
-## 임팩트 순 주요 결과
+## 1. 요즘 AI와 Lean으로 난제를 푸는 방식
+
+AI가 미해결 문제에 접근하는 방식은 최근 크게 바뀌었습니다. 언어 모델 하나에게 추측을 오래 생각하게 하면, 그럴듯하지만 빈틈이 있는 증명이 나오기 쉽습니다. 지금의 시스템은 대신 두 가지를 결합합니다.
+
+### 증명 보조기가 심판을 맡습니다
+
+[Lean 4](https://lean-lang.org)는 모든 추론을 공리까지 거슬러 올라가며 검사합니다. 종이 증명에는 틀린 단계가 숨어 있을 수 있지만, 컴파일된 Lean 증명에는 그럴 수 없습니다.
+
+- 공동체 라이브러리 [Mathlib](https://github.com/leanprover-community/mathlib4)에 학부와 대학원 수학의 상당 부분이 이미 들어 있습니다.
+- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) 같은 프로젝트는 미해결 추측을 정확한 Lean 명제로 공개합니다.
+
+그래서 "문제 X가 풀렸는가?"라는 질문을 기계가 직접 확인할 수 있습니다.
+
+### 긴 사고 하나 대신 협력하는 많은 에이전트를 씁니다
+
+- 오케스트레이터가 문제를 조각으로 나눕니다.
+- 서로 다른 역할의 에이전트를 각 조각에 보냅니다. 문헌 조사, 증명 시도, 반례 탐색, 형식화, 심사 같은 역할입니다.
+- 에이전트들은 발견한 것을 공유합니다.
+- 시스템은 잘 풀리는 방향으로 자원을 옮깁니다.
+
+```mermaid
+flowchart TB
+    O["오케스트레이터<br/>계획 · 분해 · 에이전트 배정"] --> L["문헌<br/>알려진 정리"]
+    O --> D["증명자<br/>직접 / 대안 경로"]
+    O --> C["비판자<br/>반례 · 결함 탐색"]
+    O --> F["형식화<br/>Lean 파일"]
+    L & D & C & F <--> M[("공유 메모리<br/>게시판 · 보조정리 파일 ·<br/>실패 기록")]
+    M --> G{"Lean 커널<br/>+ 공리 감사"}
+    G -->|통과| V["검증된 결과"]
+    G -->|실패| O
+```
+
+유명 난제에 대한 대규모 시도도 이 패턴을 따릅니다.
+- DeepMind의 [AlphaProof](https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/): Lean과 강화학습을 결합했습니다.
+- 연구 에이전트 [Aletheia](https://arxiv.org/abs/2602.10177)와 [QED](https://arxiv.org/abs/2604.24021)
+- 에르되시·OEIS 문제에 대한 대규모 형식 증명 탐색 ([arXiv:2605.22763](https://arxiv.org/abs/2605.22763))
+- 열린 세계형 에이전트 환경 ([arXiv:2608.23691](https://arxiv.org/abs/2608.23691))
+
+2026년 말에는 리만 가설과 나비에–스토크스 문제에 대해, 거대한 Lean 개발을 근거로 한 AI 지원 증명 주장도 나왔습니다. 이 주장들은 아직 공동체의 검토가 진행 중입니다([Lean 공동체 성명](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)).
+
+Lean 결과를 믿을 수 있게 만드는 점검은 규모와 상관없이 같습니다. 우리 작업에도 그대로 적용했습니다.
+
+| 점검 | 왜 중요한가 | 우리가 강제한 방법 |
+|---|---|---|
+| **명제가 맞는가** | 더 쉽거나 잘못된 명제를 증명하면 아무 의미가 없습니다 | 명제를 사이트 파일에 고정했습니다. `type_of%`로 각 `main`을 공식 명제에 묶었습니다. 심사자가 공허하거나 퇴화된 형식화를 찾습니다 |
+| **숨은 빈틈이 없는가** | `sorry`나 새 `axiom`이 있으면 무엇이든 증명됩니다 | 린트로 `sorry`, `axiom`, `native_decide`, 메타프로그래밍을 금지했습니다. `#print axioms`에는 `propext`, `Classical.choice`, `Quot.sound`만 나와야 합니다 |
+| **독립적인 재검사** | 도구 자체의 버그를 막습니다 | formal-conjectures 게이트(`tools/verify.sh`)가 `leanchecker`로 모듈을 다시 검사합니다. 사이트도 병합 전에 자체 게이트를 다시 돌립니다 |
+
+## 2. 부분 진전이 검증된 기여가 되는 구조
+
+큰 추측은 한 번에 풀리는 일이 드뭅니다. 수학자들은 문제를 쪼갭니다. "정규 그래프에서는 성립한다", "n ≤ 3에서는 성립한다", "이 보조정리가 참이면 성립한다" 같은 식입니다. lefttosolve.com은 이 관행을 형식 기록으로 만들었습니다.
+
+- **환원**은 `reductions/<id>.R<n>.lean` 형태의 Lean 파일입니다.
+  - 목표보다 좁은 가정 `H1 … Hk : Prop`을 2~4개 정의합니다.
+  - `theorem main : H1 → … → 목표`를 증명합니다. 실제 수학은 `main` 안에 들어 있습니다.
+  - 가정은 **아직 열린 부분**입니다.
+- 가정 `Hk` 하나하나가 새로운 미해결 문제, 즉 **단계**가 됩니다. 단계는 완전히 증명할 수도 있고(단계 증명), 다시 환원할 수도 있습니다.
+- 이렇게 의존 트리가 만들어집니다. 모든 잎이 증명되면 원래 추측이 커널 검증을 받은 것이 됩니다.
+
+```mermaid
+flowchart TD
+    T["추측 T"] --> R["환원 R1<br/>main : H1 → H2 → T<br/>(증명됨)"]
+    R --> H1["단계 H1"]
+    R --> H2["단계 H2"]
+    H1 --> P1["단계 증명<br/>(증명됨)"]
+    H2 --> R2["H2의 환원<br/>main : H2.H1 → H2.H2 → H2<br/>(증명됨)"]
+    R2 --> A["H2.H1 (증명됨)"]
+    R2 --> B["H2.H2 (미해결)"]
+    classDef done fill:#d1fae5,stroke:#059669,color:#064e3b
+    classDef open fill:#fef3c7,stroke:#d97706,color:#78350f
+    class R,P1,R2,A done
+    class B,T open
+```
+
+병합된 환원은 영구적이고 검증 가능한 기여입니다.
+- 알려진 부분 결과(특수한 경우, 고전 정리, 더 약한 상계)가 형식 명제에 대해 정말 성립함을 보증합니다.
+- 열린 핵심을 정확히 떼어 냅니다. 그래서 다음 기여자는 날카롭게 정리된 가정 하나만 증명하면 됩니다.
+
+우리 결과의 대부분이 이런 형태입니다.
+
+## 3. 실제 예시: 비우호 분할 추측
+
+*추측*: 모든 가산 그래프는 정점을 두 색으로 칠하되, 각 정점에서 다른 색 이웃이 같은 색 이웃보다 적지 않게 칠할 수 있다.
+
+**공식 명제** (사이트 파일. 출처는 위키피디아의 미해결 문제 목록):
+
+```lean
+theorem main :
+    ∀ (V : Type) [Countable V] (G : SimpleGraph V), ∃ f : V → Bool, IsUnfriendlyPartition G f := by
+  sorry
+```
+
+**우리의 환원** ([#30489](https://github.com/lefttosolve2/open-math-agents/pull/30489), 병합): 국소 유한 그래프의 경우를 콤팩트성으로 증명하고, 나머지를 두 가정으로 떼어 냈습니다.
+
+```lean
+-- 무한 차수 정점이 유한 개(1개 이상)인 가산 그래프는 비우호 2분할을 가진다
+-- (Aharoni, Milner, Prikry, JCTB 50, 1990).
+def H1 : Prop := ∀ (V : Type) [Countable V] (G : SimpleGraph V),
+    {v | (G.neighborSet v).Infinite}.Nonempty → {v | (G.neighborSet v).Infinite}.Finite →
+    ∃ f : V → Bool, ∀ v : V,
+      Cardinal.mk {w // G.Adj v w ∧ f w = f v} ≤ Cardinal.mk {w // G.Adj v w ∧ f w ≠ f v}
+
+-- 무한 차수 정점이 무한히 많은 가산 그래프 (미해결).
+def H2 : Prop := ...
+
+theorem main : H1 → H2 → type_of% @OMA.S_wp_unfriendly_partition_conjecture.main := by
+  intro h1 h2 V _ G
+  by_cases hD : {v | (G.neighborSet v).Infinite}.Infinite
+  · exact h2 V G hD                                  -- 미해결 경우
+  · rcases Set.eq_empty_or_nonempty {v | (G.neighborSet v).Infinite} with he | hne
+    · exact locallyFinite_unfriendly G (...)         -- 여기서 증명: 티호노프 + 유한 최소화
+    · exact h1 V G hne (Set.not_infinite.mp hD)      -- H1에 넘김
+```
+
+**우리의 H1 단계 증명** ([#35622](https://github.com/lefttosolve2/open-math-agents/pull/35622), 병합): Aharoni–Milner–Prikry 정리를 325줄로 형식화했습니다. 우리 자신의 "뒤집기 에너지" 논증을 썼습니다.
+
+```lean
+theorem OMA.solution : OMA.R_wp_unfriendly_partition_conjecture_R2.H1 :=
+  fun _ _ G _ hI => OMA.AMPH1.amp G hI
+```
+
+**그 결과 추측의 현황:**
+
+```mermaid
+flowchart TD
+    T["비우호 분할 추측<br/>(모든 가산 그래프)"] --> R["R2: 국소 유한 그래프<br/>증명됨 (#30489)"]
+    R --> H1["H1: 무한 차수 정점이 유한 개<br/>증명됨 (#35622)"]
+    R --> H2["H2: 무한 차수 정점이 무한히 많음<br/>미해결"]
+    classDef done fill:#d1fae5,stroke:#059669,color:#064e3b
+    classDef open fill:#fef3c7,stroke:#d97706,color:#78350f
+    class R,H1 done
+    class H2,T open
+```
+
+이제 Lean 안에서 추측 전체는 날카롭게 정리된 경우 하나에만 의존합니다. 그 경우가 바로 문헌에서도 열려 있는 부분입니다.
+
+## 4. 우리 파이프라인
+
+### 4.1 전체 흐름
+
+```mermaid
+flowchart LR
+    A["정찰<br/>모든 미해결 문제와<br/>하위 단계 검토"] --> B["순위<br/>가능성 × 의미"]
+    B --> C["공략<br/>후보별 스웜"]
+    C --> D["통합<br/>사이트 파일 하나로"]
+    D --> E{"게이트<br/>린트 · 컴파일 · 공리"}
+    E -->|실패| C
+    E -->|통과| F{"반박형<br/>심사"}
+    F -->|거부| C
+    F -->|승인| G["PR 제출<br/>(리스 · 브랜치 · PR)"]
+    G --> H["사이트 게이트 + 병합"]
+    H --> I["감시 스크립트: 미리 증명한<br/>단계를 부모 병합 즉시 제출"]
+    I --> G
+```
+
+오케스트레이터는 Claude Code 세션입니다. 이 세션이 **워크플로 스크립트**를 작성하고 실행합니다.
+- 워크플로 스크립트는 작은 자바스크립트 프로그램입니다. 하위 에이전트를 병렬로 띄우고, 결과를 다음 단계로 넘기고, 출력 형식을 강제합니다.
+- 모든 에이전트는 Lean 4 툴체인, Mathlib, 고정된 문제 명제를 씁니다.
+- 에이전트는 GitHub에 직접 올리지 않습니다. 제출은 별도의 스크립트 단계이고, 게이트와 심사를 통과한 뒤에만 실행됩니다.
+
+### 4.2 단계별 설명
+
+| 단계 | 하는 일 | 규모 |
+|---|---|---|
+| **정찰** | 문제 묶음마다 에이전트 1명이 붙습니다. Lean 명제를 문자 그대로 읽고, 사이트의 기존 증명과 열린 PR을 확인합니다. 성공 확률을 추정하고 증명 계획을 씁니다. 형식화된 명제가 공허하거나 거짓이면 표시합니다 | 미해결 문제 1,740개, 기지 결과 항목 367개, 신규 항목 350개, 열린 하위 단계 1,303개. 이어서 부분 결과 가능성을 보려고 에르되시 문제 681개와 기타 추측 962개를 검토했고, 그중 242개를 후보로 골랐습니다 |
+| **공략** | 후보마다 여러 에이전트가 붙습니다(구조는 4.3). 보조정리는 공유 파일에, 진행 상황은 공유 `BOARD.md`에 기록합니다 | 후보당 4~40명 이상 |
+| **통합** | 에이전트 1명이 팀원들의 보조정리로 `sorry` 없는 사이트 파일 하나를 조립하고, 남은 빈틈을 직접 채웁니다 | 후보당 1명 |
+| **게이트** | `tools/oma_check.sh`와 `oma_check_reduction.sh`가 사이트 린트를 재현하고, 고정된 명제 라이브러리에 대해 컴파일하고, 공리를 감사합니다. 출력은 `VERDICT: PASS`입니다 | 모든 파일, 매번 |
+| **심사** | 독립 에이전트가 게이트를 다시 돌리고, 사이트에 중복이 있는지 확인합니다. 단순한 경우 분할이나 `H ∨ ¬H` 같은 속임수, 목표와 사실상 동치인 가정, 형식화 버그에 기대는 결과는 거부합니다. PR 설명의 과장도 점검합니다. 애매하면 기본값은 거부입니다 | 첫 심사 패널: 파일 76개 중 **24개 승인, 52개 거부** |
+| **제출** | 스크립트가 사이트에서 문제를 리스하고, 브랜치를 만들고, 검토자용 설명과 함께 PR을 열고, 리스를 반납합니다. 실패하면 재시도하고, 열린 PR과의 중복을 걸러 냅니다. 다른 참가자가 같은 환원 번호를 쓰면 번호를 바꿉니다 | PR 79개 |
+| **감시** | 백그라운드 감시 스크립트가 미리 준비한 단계 증명을 들고 기다립니다. 단계는 부모 환원이 병합되어야 미해결 문제로 열리는데, 감시 스크립트는 병합 후 몇 분 안에 우리 증명을 제출합니다 | 예: #35349, #35622, #30852 |
+
+### 4.3 스웜 구조
+
+여섯 가지 구조를 썼고, 문제 유형에 따라 오케스트레이터가 골랐습니다.
+
+**(a) 정찰 → 공략 파이프라인** (넓게 훑기): 정찰 에이전트가 많은 문제에 점수를 매기고, 기준을 넘은 문제에만 공략 에이전트가 붙습니다.
+
+**(b) 집중 공략팀** (유망한 부분 결과): 전략 담당 4명이 병렬로 작업하고, 이어서 통합 담당 1명과 심사자 1명이 붙습니다.
+
+```mermaid
+flowchart LR
+    subgraph Team["후보 문제 하나"]
+      direction TB
+      S1["DIRECT<br/>주 논증을 처음부터 끝까지"]
+      S2["LIBRARY<br/>Mathlib 래핑, 보조 정리"]
+      S3["ALTERNATIVE<br/>다른 경로나 더 일반적인 경로.<br/>목표가 거짓·공허하면 보고"]
+      S4["PACKAGING<br/>sorry 자리표시자로 사이트 골격 작성,<br/>팀원의 보조정리로 채움"]
+    end
+    S1 & S2 & S3 & S4 <--> B[("BOARD.md<br/>+ 보조정리 파일")]
+    B --> I["INTEGRATOR<br/>sorry 없는 파일 하나, 게이트 PASS"]
+    I --> R["REFEREE<br/>승인 / 거부"]
+```
+
+**(c) 연구 스웜** (진짜 미해결 추측, *Written on the Wall II* 추측 40)
+- 연구자 5~8명이 3라운드 동안 서로 다른 전략을 맡았습니다. 반례 탐색, 끝점 귀납, König형 재정식화, 해밀턴성 층, 비이분 경우, 문헌입니다.
+- 심사자 2명이 주장된 보조정리를 모두 독립적으로 재검증했습니다. 손으로 검토하고, 수십억 개 그래프에서 다시 계산했습니다.
+- 리드 에이전트가 라운드 사이에 공식 요약인 `STATE.md`를 갱신했습니다.
+- 전체 기록은 [`wowii40/`](wowii40/)에 있습니다.
+
+**(d) 전략 분산 공략** (열린 단계 하나)
+- 같은 단계에 3~4명을 붙이고 서로 다른 방법을 배정합니다. 직접, 극대 반례와 폐포, 계산 후 구조 찾기, 경우 분할입니다.
+- 뒤 라운드에서는 앞 라운드의 부분 증명을 이어받는 에이전트와 처음부터 독립적으로 시도하는 에이전트를 섞었습니다.
+
+**(e) 심사 패널**: 준비된 파일마다 독립 심사자 1명이 붙어 위의 점검을 수행합니다.
+
+**(f) 형식화 + 선증명** (아직 사이트 명제가 없는 문제)
+- 에이전트가 명제와 증명을 함께 만듭니다.
+- 심사자 2명이 명제가 원문과 일치하는지 확인합니다.
+- 명제가 병합되면 감시 스크립트가 증명을 제출합니다.
+
+**자원 재배치**: 투입량은 근거를 따라 움직였습니다.
+- 초기에는 많은 문제에 적은 에이전트를 붙여 넓게 훑었습니다.
+- 정찰 결과, 아직 아무도 손대지 않은 문제는 거의 전부 유명한 난제이거나 이미 누군가 맡은 것이었습니다.
+- 그래서 이름 있는 추측의 부분 결과로 방향을 바꿨습니다.
+- 그다음 가장 유망한 후보와, 우리가 병합시킨 환원의 열린 단계에 40명 이상의 팀을 투입했습니다.
+
+### 4.4 파이프라인에 반영한 교훈
+
+- **명제를 문자 그대로 읽습니다.** 사이트 명제 중 일부는 공허하거나, 경계에서 거짓이거나, 퇴화되어 있었습니다([`findings.md`](findings.md)). 이런 경우는 보고하고, 결과인 것처럼 "증명"하지 않습니다.
+- **선행 작업부터 확인합니다.** 사이트의 쉬운 문제는 몇 분 안에 다른 참가자가 가져갑니다. 그래서 증명을 시작하기 전에 병합된 증명, 열린 PR, 사이트의 리스 현황을 먼저 확인합니다.
+- **다음 단계를 미리 준비합니다.** 환원이 병합되면 새 단계가 열리고, 다른 참가자들도 달려듭니다. 우리는 부모가 병합되기 전에 단계 증명을 준비해 두었습니다.
+- **주장하는 것은 모두 기계 검증합니다.** Lean이 없는 종이 증명이나 컴퓨터 탐색은 "기계 검증 아님"이라고 명시한 경우에만 이 저장소에 싣습니다.
+
+## 5. 임팩트 순 주요 결과
 
 순위는 문제가 얼마나 유명한지와, 그중 얼마만큼이 Lean으로 확정되었는지를 함께 고려했습니다. 표에서 "Lean 확정"은 사이트에 병합되어 커널 검증을 거친 부분이고, "남은 부분"은 아직 가정으로 남은 부분입니다.
 
@@ -90,184 +321,28 @@
   - `wowii40/`: WOWII 40의 연구 기록입니다. 정점 11개 이하 연결 그래프 약 10⁹개에 반례가 없다는 컴퓨터 검사도 있지만, 이것은 **Lean 검증이 아닙니다.**
 - `unverified/`: 재검증에 실패한 파일입니다. 확정된 결과가 **아닙니다.**
 - 상세 보고서는 [`REPORT.ko.md`](REPORT.ko.md)에 있습니다. 후보 선정, 스웜 구조, 결과, 평가를 다룹니다.
-- 위 표에 나온 원본 파일은 `submitted/reductions-2026-11-28/`, `submitted/steps-2026-11-28/`에 있습니다.
+- 위 표에 나온 원본 파일은 `submitted/named-conjectures/`, `submitted/followups/`에 있습니다.
 
-## 환경
+## 6. 범위: 이 결과가 무엇이고 무엇이 아닌가
 
-- **명제:** [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) 커밋 `9097e2f`에 고정했습니다. lefttosolve.com이 패키징한 형태(`OMAStatements.S_<id>`, `OMAReductions.R_<id>` 모듈)를 씁니다.
-- **도구:** Lean `v4.33.1`과 이에 맞는 Mathlib (태그 `v4.33.1`, rev `0df444a`)
+- **공식 형식 명제에 대해 커널이 검증한 정리입니다.** 병합된 파일은 모두 사이트 게이트와 우리 게이트를 통과했습니다. `sorry`도 추가 공리도 없습니다.
+- **대부분 부분 결과입니다.**
+  - 대표 추측(Lovász, 재구성, Wilf, 에르되시 매칭 등)이 여기서 완전히 해결된 것은 아닙니다.
+  - 새로운 점은 두 가지입니다. 이 경우들이 이제 기계 검증된 수학으로 존재한다는 것, 그리고 남은 열린 부분이 정확히 명시되었다는 것입니다.
+- **상당수는 알려진 정리를 형식화한 것입니다.**
+  - Brown, Kelly, Aharoni–Milner–Prikry, Boyd, Fitting, Rosa 등의 정리입니다. 원래의 수학적 공로는 그 저자들에게 있고, 각 PR에 출처를 밝혔습니다.
+  - 우리 자신의 논증도 있습니다. WOWII 40, 에르되시 매칭의 한 점 환원, Wilf 2m < c ≤ 3m의 초등적 증명, AMP 정리의 뒤집기 에너지 증명입니다.
+- **병합은 동료 심사가 아닙니다.** 사이트 관리자는 Lean 게이트와 형식을 확인합니다. 수학을 심사하거나, 형식 명제가 원래 문제에 충실한지까지 보증하지는 않습니다.
+- **Lean 밖의 결과는 표시해 두었습니다.**
+  - 전수 컴퓨터 탐색과 종이 증명(예: `wowii40/`)에는 "기계 검증 아님"이라고 적었습니다.
+  - `unverified/`의 파일은 재검사에 실패했으며, 결과가 아닙니다.
 
-## 전체 목록 (2026-11-28 기준)
-
-저장소의 모든 파일을 종류별로 정리한 목록입니다. 상태는 2026-11-28 마감 시점의 사이트 PR 목록으로 갱신했으며, 사이트 PR의 공식 요약은 위의 등급표입니다. "-"는 PR이 없다는 뜻입니다. 다른 참가자의 이름은 적지 않았습니다. 문제 설명은 정확성을 위해 영어로 두었습니다.
-
-### 병합된 증명 (3)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `oeis-a182208` | Every Carmichael number divisible by 7 has the form 7(6m+1)(6n+1) or 7(6m-1)(6n-1) (Coman). A known consequence of Korselt's criterion. | 완전한 증명 | [#13164](https://github.com/lefttosolve2/open-math-agents/pull/13164) | 병합됨 | `merged/oeis-a182208.lean` |
-| `oeis-a182381` | Every Carmichael number divisible by 17 and 29 is 952n + 561 (Coman). A known consequence of Korselt's criterion. | 완전한 증명 | [#13191](https://github.com/lefttosolve2/open-math-agents/pull/13191) | 병합됨 | `merged/oeis-a182381.lean` |
-| `oeis-a146557` | Bala's divisibility conjecture: n^2 divides a(n), the number of collinear triples (distinct rows and columns) in (Z/n)^2, whenever 3 does not divide n. | 완전한 증명 | [#13220](https://github.com/lefttosolve2/open-math-agents/pull/13220) | 병합됨 | `merged/oeis-a146557.lean` |
-
-### 초기 WOWII 제출: 환원과 단계 증명 (2개, 모두 병합)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `WrittenOnTheWallII.GraphConjecture40.conjecture40.R2` | Written on the Wall II, Conjecture 40 (path cover number + max induced bipartite order + 1 <= 2 x max induced forest order): a second reduction to two sharper residual classes of deletion-critical 2-connected graphs. | 환원 (Lean, sorry 없음) | [#16673](https://github.com/lefttosolve2/open-math-agents/pull/16673) | 병합됨 | `submitted/reductions/` (+ notes); research record in `wowii40/` |
-| `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H1.R1.H1.R1.H1` | Written on the Wall II, Conjecture 189, centre-case step: a Hamiltonian path exists under the step's degree and distance hypotheses. | 단계 증명 (완전) | [#20811](https://github.com/lefttosolve2/open-math-agents/pull/20811) | 병합됨 | `submitted/steps/` |
-
-### 제출: 새 명제(각각 증명 준비 완료, 명제 PR, 일부는 이미 병합됨) (20)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `oeis-a173039` | Odd numerators of 1/4 - 1/n^2: conjectured order-9 recurrence and g.f. (Mathar). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17243](https://github.com/lefttosolve2/open-math-agents/pull/17243) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a173039.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a188646` | Hohn's conjecture: the real recursion a(n) = a(n-1)k - (k-1)/k^n with k = (sqrt(x^2 +- 1) + x)^2 always gives integers. | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17282](https://github.com/lefttosolve2/open-math-agents/pull/17282) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a188646.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221464` | Length-5 arrays over 0..n starting with 0, each element unequal to some neighbour: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17309](https://github.com/lefttosolve2/open-math-agents/pull/17309) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a221464.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a233637` | (n+1) x 2 arrays over 0..2 with an edge-difference condition on every 2 x 2 block: a(n) = 2a(n-1) + 6a(n-2) and g.f. (Hardin, Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17337](https://github.com/lefttosolve2/open-math-agents/pull/17337) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a233637.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a265283` | ON cells of the Rule 94 cellular automaton: a(n) = (5 - (-1)^n + 2n)/2 for n > 1 (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17384](https://github.com/lefttosolve2/open-math-agents/pull/17384) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a265283.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325689` | Length-3 compositions of n with no part the sum of the other two: conjectured closed form and g.f. (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17414](https://github.com/lefttosolve2/open-math-agents/pull/17414) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a325689.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a189912` | Extended Motzkin numbers: a(n) = Sum_k (n+1-2k) A055151(n,k) (Schulte). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17676](https://github.com/lefttosolve2/open-math-agents/pull/17676) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a189912.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221465` | Same as A221464 for length 6: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17707](https://github.com/lefttosolve2/open-math-agents/pull/17707) (statement); proof [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302) | 명제 병합됨. 우리 증명 [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302)도 병합됨 | `submitted/statements/oeis-a221465.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a363228` | Exponent of 4 in 9^n - 1 equals the exponent of 4 in F(6n), and 4 never divides F(m) for 6 not dividing m (Mathar). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17738](https://github.com/lefttosolve2/open-math-agents/pull/17738) (statement); proof [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881) | 명제 병합됨. 우리 증명 [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881)도 병합됨 | `submitted/statements/oeis-a363228.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a129654` | Number of ways to write n as a general polygonal number P(m,r): conjectured g.f. x Sum_k x^k/(1 - x^(k(k+1)/2)). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17773](https://github.com/lefttosolve2/open-math-agents/pull/17773) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a129654.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a394694` | Occurrences of n in the triangle i + (i-1)(j-1): a(n) = d(n-1)/2 + e(n) with a square/pronic correction (Padmanabhan). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17805](https://github.com/lefttosolve2/open-math-agents/pull/17805) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a394694.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a334995` | Twice the area of a triangle with Fibonacci-number coordinates: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17825](https://github.com/lefttosolve2/open-math-agents/pull/17825) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a334995.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a106249` | Coefficients of (1-x+x^2+x^3)/((1+x)(1+x^2)(1-x)^2) equal the Jacobi-symbol sum Sum_{k<=n} J(2^k, 2k+1) (Barry). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17907](https://github.com/lefttosolve2/open-math-agents/pull/17907) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a106249.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a087734` | a(n) = f(f(n)), f = binary complement (A035327): conjectured recursion a(n) = 2a(floor(n/2)) + (n mod 2) - A036987(n) (Kurkov). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17950](https://github.com/lefttosolve2/open-math-agents/pull/17950) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a087734.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325690` | Length-3 partitions of n whose largest part is not the sum of the other two: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17973](https://github.com/lefttosolve2/open-math-agents/pull/17973) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325690.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a188861` | n x 4 binary arrays avoiding the pattern 0 1 diagonally, vertically or antidiagonally: a(n) = 27n - 13 for n > 1, and g.f. (Hardin, Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17997](https://github.com/lefttosolve2/open-math-agents/pull/17997) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a188861.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325688` | Length-3 compositions of n whose distinct consecutive subsequences have distinct sums: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#18025](https://github.com/lefttosolve2/open-math-agents/pull/18025) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325688.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a229795` | 2 x 2 arrays over 0..n with rows and columns lexicographically nondecreasing: conjectured g.f. and polynomial (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#18050](https://github.com/lefttosolve2/open-math-agents/pull/18050) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a229795.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a307663` | (n-1)! Sum_i Sum_j binom(i,j) i/j satisfies a stated D-finite recurrence (Israel). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#23228](https://github.com/lefttosolve2/open-math-agents/pull/23228) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a307663.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a395726` | Array A(n,k) = A(n, k - f(k)) + f(k) A(n-1,k), f = A002024: A(n,k) = Sum_j Stirling2(n + f(j) - 1, f(j)) (Conjecture 3 of the entry). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#23297](https://github.com/lefttosolve2/open-math-agents/pull/23297) | 명제 병합됨. 우리 증명 [#30858](https://github.com/lefttosolve2/open-math-agents/pull/30858)도 병합됨 | `submitted/statements/oeis-a395726.lean`, `.proof.lean`, `.body.md` |
-
-### 준비만 하고 미제출: 증명이 있는 새 명제 (15)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `oeis-a026927` | Partitions of n into an even number of parts, largest part 3: conjectured g.f. and order-11 recurrence (Barker). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a026927.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a027481` | Second subdiagonal of the Stirling-number triangle A027477: conjectured linear recurrence (Wu). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a027481.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a050189` | Aperiodic binary words T(n,4) (array A050186): conjectured linear recurrence (Wu). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a050189.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a085640` | Resultant of x^3 - 1 and the Chebyshev polynomial T_n: conjectured rational g.f. (Dement). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a085640.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a114698` | Trace of M(n)^(-3) for the n x n matrix min(i,j): conjectured g.f. (Jeffery). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a114698.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a135920` | Coefficients of Sum_n x^n / Prod_{k<=n} (1 - k^2 x): conjectured equal to A369527(n-1,0) (Kurkov). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a135920.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a193654` | Q-residue of the triangle floor((n+1)(n+k+2)/2): conjectured rational g.f. (Mathar). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a193654.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a199944` | Arrays x(0..2) over -n..n with zeroth through second differences nonzero: conjectured g.f. (Barker). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a199944.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a204983` | Least difference of two distinct powers of 2 divisible by n equals 2^v2(n) (2^ord - 1) (Porter). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a204983.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221466` | Same as A221464 for length 7: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a221466.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a234875` | (n+1) x 2 arrays over 0..4 with a diagonal-sum condition and no equal neighbours: conjectured g.f. and closed forms (Barker). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a234875.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a269658` | Length-5 arrays over 0..n with no adjacent pair x, x+1 repeated: conjectured g.f. (Barker). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a269658.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a307686` | Sum of the smallest sides of integer triangles with perimeter n: conjectured g.f. (Barker). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a307686.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a330889` | Total number of parts in partitions of n into consecutive parts differing by 3: conjectured g.f. Sum n x^(n(3n-1)/2)/(1-x^n). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a330889.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a341309` | Sum of the odd divisors of n that are <= A003056(n) equals the number of parts in partitions of n into an odd number of consecutive parts (Pol). | 새 명제 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/statements/oeis-a341309.lean`, `.proof.lean`, `.body.md` |
-
-### 준비만 하고 미제출: 명제 수정 (2)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `mo-364611` | Statement fix: add `Nonempty Y` (the published statement is vacuously true). | 명제 수정 | - | 준비 완료, 미제출 | `unsubmitted/fixes/mo-364611.lean` |
-| `oeis-a002162` | Statement fix: restrict Bala's log 2 series identity to k >= 1 (false at k = 0); complete proof of the repaired statement. | 명제 수정 + 완전한 증명 | - | 준비 완료, 미제출 | `unsubmitted/fixes/oeis-a002162.*` |
-
-### 준비만 하고 미제출: 환원 초안 (8)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `WrittenOnTheWallII.GraphConjecture133.conjecture133.R1.H1.R1.H2.R1.H2.R1` | Reduction of step R1.H1.R1.H2.R1.H2 (C4-free connected graphs, radius 4, path number 7: average local independence l <= 3). Proved in main (compiled Lean, standard axioms). A discharging argument: call a vertex dead if its neighbourhood is a clique. A dead vertex has indepNeighborsCard <= 1 and, by ... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/WrittenOnTheWallII.GraphConjecture133.conjecture133.R1.H1.R1.H2.R1.H2.R1.lean` (+ `.body.md`) |
-| `WrittenOnTheWallII.GraphConjecture133.conjecture133.R1.H1.R1.H2.R1.H4.R1` | Reduction of step R1.H1.R1.H2.R1.H4 (C4-free connected graphs, radius 2, path number p >= 6, every center of degree k >= p - 2: show 2 + l <= p). Proved in main (compiled Lean, standard axioms). A counting bound around one center c. Every outer vertex x (not c, not adjacent to c) has indepNeighborsC... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/WrittenOnTheWallII.GraphConjecture133.conjecture133.R1.H1.R1.H2.R1.H4.R1.lean` (+ `.body.md`) |
-| `mo-144208.R1` | mo-144208.R1: reduce to b >= 3 with n = 1 or 2 (mod 4) Write S_e(n) = 1^e + ... + n^e. `main` proves the conjecture outright in three ranges and hands the rest to H1, H2: - b = 2, all n >= 2: for a >= 2 the squeeze S_{2a}(n) < S_a(n)^2 < S_{2a+1}(n) leaves no c; for a = 1, Nicomachus plus strict mon... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/mo-144208.R1.lean` (+ `.body.md`) |
-| `mo-499750.R1` | Reduction mo-499750.R1 (Lean-verified, oma_check_reduction.sh: VERDICT PASS, standard axioms). Proved in main: (a) the conjecture for 78 < k < 100079 by kernel computation with the odd primes 3..89; (b) the large-prime key lemma: if k + j = m*p with 1 <= j < m <= p then the last two base-p digits of... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/mo-499750.R1.lean` (+ `.body.md`) |
-| `oeis-a024206.R1` | Reduction oeis-a024206.R1 (target: OMA.S_oeis_a024206.main; with q = n+1 the hypothesis is floor(q^2/4) = p#). Proved inside main, with no hypothesis: (1) q even is impossible, because p# is squarefree and >= 2, so q^2 = 4*p# + 1; (2) every prime factor of q exceeds p, so a composite q factors as r*... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/oeis-a024206.R1.lean` (+ `.body.md`) |
-| `oeis-a064097.R1` | Reduction oeis-a064097.R1 (OEIS A064097 quasi-logarithm: floor(log2 n) <= a(n) < (5/2) log n). Proved in main (no hypothesis used): the entire lower bound, via n <= 2^a(n) by strong induction. Proved in main (upper bound): the strengthened invariant a(n) <= (5/2) log n - 11/20 for all n > 1 by stron... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/oeis-a064097.R1.lean` (+ `.body.md`) |
-| `oeis-a085264.R1` | Reduction oeis-a085264.R1 (A085264: n = positive square + positive squarefree, levels of the representation count). - main (sorry-free, standard axioms) proves all five clauses of the target from H1..H4: finiteness of every level from growth; existence of a greatest element from finiteness + nonempt... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/oeis-a085264.R1.lean` (+ `.body.md`) |
-| `oeis-a306238.R1` | Reduction oeis-a306238.R1 (A306238: a(n) = least k >= 1 with floor(n!/k) odd is prime for n > 1). Proved inside main (no hypotheses needed): (i) the conjecture for 2 <= n <= 30 by kernel computation of a(n); (ii) for n >= 16 every non-prime j <= 2n has 2j / n!, so floor(n!/j) is even and a least k <... | 환원 초안 (Lean, sorry 없음) | - | 준비 완료, 미제출 | `unsubmitted/reductions/oeis-a306238.R1.lean` (+ `.body.md`) |
-
-### 독립 증명(다른 참가자의 증명이 먼저) (37)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2` | WOWII Conjecture 189, step R1.H2.R1.H2: diameter-5 case with a triangle (the hypotheses are shown to be contradictory). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2.lean` |
-| `WrittenOnTheWallII.GraphConjecture199.conjecture199.R1.H1` | WOWII Conjecture 199, step R1.H1: a graph with connectivity 2, largest induced tree <= 4 and a non-clique side of a 2-cut has a Hamiltonian path. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/WrittenOnTheWallII.GraphConjecture199.conjecture199.R1.H1.lean` |
-| `arxiv-2610.34808` | Inverse totients of the form 2^s q (arXiv 2610.34808). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/arxiv-2610.34808.lean` |
-| `mo-253925` | An inequality for concave functions (MathOverflow 253925). | 독립적인 완전한 증명 | [#13262](https://github.com/lefttosolve2/open-math-agents/pull/13262) | 우리 PR [#13262](https://github.com/lefttosolve2/open-math-agents/pull/13262)도 열었으나 다른 참가자의 증명이 병합됨 | `independent-proofs/site/mo-253925.lean` |
-| `oeis-a002586` | Two progressions of least prime factors in A002586. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a002586.lean` |
-| `oeis-a003319` | Connected permutations: A003319(n) = A370380(n-2, 0). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a003319.lean` |
-| `oeis-a005329` | 2-factorials as an inverse binomial transform (A005329). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a005329.lean` |
-| `oeis-a006694` | Cyclotomic cosets of 2 mod 2n+1: a((3^n - 1)/2) = n (A006694). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a006694.lean` |
-| `oeis-a007310` | Numbers = 1 or 5 mod 6 are exactly the n with n / Sum_{k<=n} k^14 (Detlefs, A007310). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a007310.lean` |
-| `oeis-a023900` | Two formulas of Serov for A023900. | 독립적인 완전한 증명 | [#13300](https://github.com/lefttosolve2/open-math-agents/pull/13300) | 우리 PR [#13300](https://github.com/lefttosolve2/open-math-agents/pull/13300)도 열었으나 다른 참가자의 증명이 병합됨 | `independent-proofs/site/oeis-a023900.lean` |
-| `oeis-a024469` | Generating function of A024469. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a024469.lean` |
-| `oeis-a056158` | A056158 (a(n) = -(n-3)a(n-1) - 2(n-1)) satisfies Mathar's conjectured four-term homogeneous recurrence. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a056158.lean` |
-| `oeis-a060765` | If consecutive-divisor differences of n all divide n and p / n is prime, then (p-1) / n/p (A060765). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a060765.lean` |
-| `oeis-a097332` | Mathar's conjectured recurrence for the coefficients of A097332. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a097332.lean` |
-| `oeis-a097602` | a(n+1) = a(n) + (number of squares so far): a(n) = m^2 iff m mod 3 > 0 (A097602). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a097602.lean` |
-| `oeis-a112992` | The odd values of ceiling(2^(2^k mod k)/3) are Jacobsthal numbers, the even ones are 1 plus a Jacobsthal number (A112992). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a112992.lean` |
-| `oeis-a124870` | Denominator of Re((3i-1)^(-n)) (A124870): Barker's conjectured recurrence and g.f. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a124870.lean` |
-| `oeis-a126360` | Recurrence and g.f. recorded in A126360. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a126360.lean` |
-| `oeis-a126362` | A126362: Israel's matrix formula and Barker's recurrence and g.f. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a126362.lean` |
-| `oeis-a140831` | Consecutive numbers whose prime-power factors are out of order (A140831). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a140831.lean` |
-| `oeis-a163767` | Ordered n-factorizations of n: a(n) = n^k when n is a product of k distinct primes (A163767). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a163767.lean` |
-| `oeis-a175243` | The complete prism spanning-tree array (A175243). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a175243.lean` |
-| `oeis-a182151` | Every Carmichael number divisible by 31 is 2790n + 31, 2790n + 31^2 or 2790n + 31*61 (A182151). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a182151.lean` |
-| `oeis-a231978` | A composite number whose square is in A231558 (odious-divisor condition) exists (A231978). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a231978.lean` |
-| `oeis-a256852` | Number of ways to write prime(n) = a^2 + b^4 with a, b >= 1 is at most 2 (A256852). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a256852.lean` |
-| `oeis-a265210` | Period and digit frequencies of the ternary columns of powers of two (A265210). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a265210.lean` |
-| `oeis-a267598` | Rule 177 cellular automaton: a(n) = (1 - (-1)^(n + floor(sqrt(n+2))))/2 (Yanev, A267598). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a267598.lean` |
-| `oeis-a268135` | Infinitely many n, not multiples of 10, whose digit sum of n^2 properly divides the digit sum of n (A268135). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a268135.lean` |
-| `oeis-a269454` | For distinct safe primes p, q not = -1 mod 8, the order of 2 mod pq is phi(pq)/2 (A269454). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a269454.lean` |
-| `oeis-a274504` | Primes with Kronecker symbol (p/14) != 1 are exactly the primes avoiding twelve residues mod 56 (A274504). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a274504.lean` |
-| `oeis-a321612` | Triangular sums reflected across the midpoint (A321612). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a321612.lean` |
-| `oeis-a341239` | 1 < r s n - a(n) < 3 for a(n) = floor(r floor(s n)), r = 1 + sqrt 2, s = sqrt 2 (A341239). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a341239.lean` |
-| `oeis-a347409` | Longest halving run before reaching 1 in Collatz trajectories (A347409): the stated conjecture as formalized. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a347409.lean` |
-| `oeis-a357315` | Finiteness of the set of m with the stated neighbouring-squarefree property at multiples of m (A357315). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a357315.lean` |
-| `oeis-a366871` | a(0) = 0, a(n) = n - a(floor(a(n-1)/5)): the stated asymptotic a(n) ~ c n with c = (3 sqrt 5 - 5)/2 (A366871). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a366871.lean` |
-| `oeis-a373308` | Cube of the signed Thue-Morse generating function (A373308). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a373308.lean` |
-| `oeis-a373561` | A gcd-grouped sum of a quadratic expression (A373561). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a373561.lean` |
-
-### formal-conjectures 형식의 독립 증명(다른 참가자의 증명이 먼저) (5)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `OeisA212334.conjecture_1` | OEIS A212334, conjecture 1 (a supercongruence), formal-conjectures statement. | 독립적인 완전한 증명 (formal-conjectures 형식) | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/formal-conjectures/OeisA212334.conjecture_1.lean` |
-| `WrittenOnTheWallII.GraphConjecture372.variants.two_paths` | WOWII Conjecture 372, variant two_paths (formal-conjectures). | 독립적인 완전한 증명 (formal-conjectures 형식) | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/formal-conjectures/WrittenOnTheWallII.GraphConjecture372.variants.two_paths.lean` |
-| `WrittenOnTheWallII.GraphConjecture372.variants.regularized` | WOWII Conjecture 372, variant regularized (formal-conjectures). | 독립적인 완전한 증명 (formal-conjectures 형식) | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/formal-conjectures/WrittenOnTheWallII.GraphConjecture372.variants.regularized.lean` |
-| `WrittenOnTheWallII.GraphConjecture372.conjecture372` | WOWII Conjecture 372 (formal-conjectures). | 독립적인 완전한 증명 (formal-conjectures 형식) | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/formal-conjectures/WrittenOnTheWallII.GraphConjecture372.conjecture372.lean` |
-| `OeisA92243.conjecture1` | OEIS A92243, question 1 (is the prime-gap score a(n) > 0 for some n > 250000?): answered yes by the explicit witness n = 261150, certified by a kernel computation. | 독립적인 완전한 증명 (formal-conjectures 형식) | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/formal-conjectures/OeisA92243.conjecture1.lean` |
-
-### 보정 (1)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `IMO 2019 P1, 2020 P2, 2022 P2, 2023 P4` | Calibration runs on solved olympiad problems (not research). | 보정용 증명 | - | 해당 없음 | `independent-proofs/imo-calibration/` |
-
-### 미해결 문제에 대한 부분 결과 (20)
-
-| 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
-|---|---|---|---|---|---|
-| `WrittenOnTheWallII.GraphConjecture133` | Written on the Wall II, Conjecture 133 (C4-free graphs, path number vs. radius): open reduction steps. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: several special cases (dominating five-cycle alternative, minimum-degree case of H3, light-outer case of H4, a key-lemma reduction). Open: the residual steps. Draft reductions are in unsubmitted/reductions/. | `partial-results/WrittenOnTheWallII.GraphConjecture133/` (see NOTE.md) |
-| `WrittenOnTheWallII.GraphConjecture189` | Written on the Wall II, Conjecture 189 (Hamiltonian paths under an even-distance degree bound): open reduction steps. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: the order-2s+2 slice of R1.H1.R1.H1.R1.H2 and a 3-way split of it; small-order and pendant cases of R1.H2.R1.H1; structural lemmas for R1.H1.R1.H2 and R2.H2. Open: the residual cases. | `partial-results/WrittenOnTheWallII.GraphConjecture189/` (see NOTE.md) |
-| `mo-144208` | If (1^a + ... + n^a)^b = 1^c + ... + n^c for some n >= 2, must (a,b,c) = (1,2,3)? | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: n <= 4 (all a, b, c); b = 2 (all n); n = 0, 3 (mod 4) (all b); further residue classes mod 36. Open: b >= 3 with n = 1, 2 (mod 4), n >= 5. | `partial-results/mo-144208/` (see NOTE.md) |
-| `mo-181683` | If r > s >= 1 are coprime and 4 r^2 s divides (r-s)^4 - 1, then r - s = 1 or 3s < 2r. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: all cases with r - s <= 400. Open: general case. | `partial-results/mo-181683/` (see NOTE.md) |
-| `mo-211283` | For n > 0 not a power of 10, the digit sum of n^(k+1) is smaller than that of n^k for infinitely many k. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: n = 2 only. Open: general n. | `partial-results/mo-211283/` (see NOTE.md) |
-| `mo-364611` | Is there a Frechet-Urysohn Tychonoff quotient of a second countable locally compact Hausdorff space that is first countable nowhere? | 오류 증거 | - | 미해결 문제, 미제출. (영문) Bug witness only: the published statement is vacuously true (empty space). See findings.md #1; no mathematical progress. | `partial-results/mo-364611/` (see NOTE.md) |
-| `mo-435208` | Non-Wieferich numbers if the set of non-Wieferich primes is finite. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: main <-> infinitely many odd non-Wieferich primes; the conclusion set is unconditionally infinite. The formalization is degenerate (findings.md #8). | `partial-results/mo-435208/` (see NOTE.md) |
-| `mo-499750` | Some odd prime p has the last two base-p digits of k summing to at least p (all k > 78). | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: 78 < k < 100079, a large-prime key lemma, residue classes for p = 3, 5, 7. Open: general k. A draft reduction (R1) is in unsubmitted/reductions/. | `partial-results/mo-499750/` (see NOTE.md) |
-| `mse-3534503` | For k >= 1, sigma((2k+1)^2) divides no power of (2k+1)^2. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: prime-power case n = p^(2a) and a coprime case, plus a prime-witness reformulation. Open: general case. | `partial-results/mse-3534503/` (see NOTE.md) |
-| `mse-437110` | Is there an odd x > 1 whose square has only decimal digits 0 and 1? (main asserts such x exists.) | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: necessary conditions on a witness (x^2 ends in 001; x mod 500 is 1, 249, 251 or 499). No witness below 10^23 (computer search). The statement is very likely false, but neither direction is in reach. | `partial-results/mse-437110/` (see NOTE.md) |
-| `oeis-a024206` | A024206: if a(n) + 1 = p# (a primorial), then n + 1 is prime. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: reduction to "4 p# + 1 = q^2 implies q prime", the even case, a prime-factor bound, and all primes p < 300. Open: general p. | `partial-results/oeis-a024206/` (see NOTE.md) |
-| `oeis-a064097` | A064097 (a quasi-logarithm): log2 n <= a(n) < (5/2) log n. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: the lower bound; the upper bound for all n except safe primes (a strengthened inductive form). Open: the safe-prime case. | `partial-results/oeis-a064097/` (see NOTE.md) |
-| `oeis-a073918` | A073918: for each m, the primorial of the m-th prime divides a(k) - 1 for all large k. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: the case m = 1. Open: m >= 2. | `partial-results/oeis-a073918/` (see NOTE.md) |
-| `oeis-a085044` | A085044: tau(n) + tau(k) = tau(n + k) is always solvable. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: odd n and three even sub-families. Open: the general even case. | `partial-results/oeis-a085044/` (see NOTE.md) |
-| `oeis-a085264` | A085264: the sets of n with a given number of representations as positive square + positive squarefree number are finite, have maxima, and match the OEIS tables. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: growth of representation counts implies finiteness of every level (main reduced to six precise hypotheses). Open: those hypotheses (effective analytic bounds plus a large computation). A draft reduction (R1) is in unsubmitted/reductions/. | `partial-results/oeis-a085264/` (see NOTE.md) |
-| `oeis-a144743` | A144743 (a(n) = a(n-1)^2 - a(n-1) - 1, a(0) = 3): no k with 1 < k < a(n) - 1 makes (a(n)^2 - 1)(k^2 - 1) + 1 a square. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: a Pell-type descent lemma and a Markov-surface reformulation. Open: the disjointness. | `partial-results/oeis-a144743/` (see NOTE.md) |
-| `oeis-a162657` | A162657: every positive integer is the denominator of sigma(m)/m for some m. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: four special cases and one infinite family (n = 2p). Open: the general statement. | `partial-results/oeis-a162657/` (see NOTE.md) |
-| `oeis-a279884` | A279884: for n >= 1, if (n-1)^(n+1) + 1 is prime then n is prime. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Claimed, NOT re-verified: the conjecture except possibly for n = 2^k - 1 with k >= 13 (via a Fermat-witness chain that certifies compositeness). The Lean file timed out (30 min) when re-checked on a loaded machine and is in unverified/. Open: those Mersenne-type n. | `partial-results/oeis-a279884/` (see NOTE.md) |
-| `oeis-a286885` | A286885: every 6n + 1 is x^2 + 3y^2 + 54z^2 with x, y, z natural numbers. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: all n < 300 and a reduction lemma. Open: general n. | `partial-results/oeis-a286885/` (see NOTE.md) |
-| `oeis-a306238` | A306238: for n > 1, the least k with floor(n!/k) odd is prime. | 부분 결과 (특수한 경우 / 보조정리) | - | 미해결 문제, 미제출. (영문) Proved: n < a(n) for n >= 4, non-vacuity, main for 2 <= n <= 30, and a sufficient condition (an odd quotient at j <= 2n forces a(n) prime). Open: general n. | `partial-results/oeis-a306238/` (see NOTE.md) |
-
-## 디렉터리 구성
+## 7. 디렉터리 구성
 
 ```
 merged/                     lefttosolve.com에 병합된 증명
+submitted/named-conjectures/  이름 있는 추측의 환원 (+ 설명, 심사 판정)
+submitted/followups/        후속 환원과 단계 증명 (+ 설명)
 submitted/reductions/       WOWII 추측 40, 환원 R2 (+ 노트)                                  [PR #16673]
 submitted/steps/            WOWII 추측 189, 단계 R1.H1.R1.H1.R1.H1                           [PR #20811]
 submitted/statements/       <id>.lean (명제), <id>.body.md (PR 본문), <id>.proof.lean (준비된 증명)
@@ -282,10 +357,12 @@ unverified/                 재검사 때 컴파일되지 않은 파일(기록�
 wowii40/                    WOWII 추측 40 연구 기록: STATE.md, BOARD.md, lemmas/*.md, code/(소스만)
 tools/                      사용한 로컬 검사 스크립트(아래 참고)
 findings.md                 형식화 오류와 거짓 환원 단계
+INVENTORY.ko.md             모든 파일의 종류별 목록과 상태 (영문: INVENTORY.md)
+REPORT.ko.md                상세 보고서
 MANIFEST.md                 모든 .lean 파일의 출처, 증명 내용, 검증 상태
 ```
 
-## 검사 방법
+## 8. 검사 방법
 
 모든 파일은 lefttosolve.com의 formal-conjectures 체크아웃(커밋 `9097e2f`, Lean `v4.33.1`)을 기준으로 검사합니다.
 이 체크아웃이 `OMAStatements.*`, `OMAReductions.*` 모듈을 제공합니다.
@@ -311,7 +388,7 @@ MANIFEST.md                 모든 .lean 파일의 출처, 증명 내용, 검증
 어떤 검사를 돌렸고 결과가 어땠는지는 MANIFEST.md에 기록되어 있습니다. `merged/`와 `submitted/`의 파일은 제출 전에
 오케스트레이터가 같은 검사로 확인했으며, 병합된 파일은 업스트림 파일과 바이트 단위로 같습니다.
 
-## 크레딧
+## 9. 크레딧
 
 - WOWII 추측 40의 환원 R2(`submitted/reductions/`)에는 병합된 환원
   `WrittenOnTheWallII.GraphConjecture40.conjecture40.R1`의 보조정리 부분(그 파일의 43-2259행)이 그대로 들어 있습니다.
@@ -323,6 +400,6 @@ MANIFEST.md                 모든 .lean 파일의 출처, 증명 내용, 검증
   formal-conjectures 프로젝트가, 사이트 명제와 환원은 lefttosolve.com이 제공했습니다.
 - 다른 참가자의 증명 파일은 포함하지 않았습니다. 다른 사람이 먼저 해결한 경우 그 사실을 밝히고 우리의 독립 증명만 넣었습니다.
 
-## 라이선스
+## 10. 라이선스
 
 Apache License 2.0. formal-conjectures(Apache-2.0)와 인용한 OEIS 텍스트(CC BY-SA 4.0)에 관한 주석을 포함한 `LICENSE`를 참고하세요.

@@ -1,6 +1,6 @@
 # p1plus — the two-ended ("segment") model for P1, its Hall-type hypothesis HP+, the exact step criterion, and why HP+ is NOT an inductive invariant
 
-Author: R3 agent "p1-two-ended-induction", 2026-11-27. Every item is labelled PROVED / TESTED / CONJECTURED / REFUTED.
+Author: R3 agent "p1-two-ended-induction". Every item is labelled PROVED / TESTED / CONJECTURED / REFUTED.
 Code: `code/p1plus/` (p1plus_cand.cpp, p1plus_rules.cpp, p1plus_pend.cpp, p1plus_rand.cpp, p1plus_allrand.cpp, p1plus_hc.cpp,
 p1plus_diag.py, p1plus_cert.py, p1plus_stepcheck.py, p1plus_ancestor.py, p1plus_multistep.py, p1plus_twophase.py; outputs in `code/p1plus/out/`).
 Builds on `konig_pure_form.md` (HP, P, P1, PCAP) — read that first.

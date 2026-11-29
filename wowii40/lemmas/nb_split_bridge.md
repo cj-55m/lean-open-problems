@@ -1,6 +1,6 @@
 # nb_split_bridge — vertex-split bridge: one purely BIPARTITE statement (BM⁻) implies Conjecture 40 for ALL connected graphs
 
-Author: R3 agent "nonbipartite-KB-bridge" (2026-11-27). Code: `code/nb_split.cpp`, `code/nb_bmm.cpp`, `code/nb_bm.cpp`, `code/nb_lm.cpp`,
+Author: R3 agent "nonbipartite-KB-bridge". Code: `code/nb_split.cpp`, `code/nb_bmm.cpp`, `code/nb_bm.cpp`, `code/nb_lm.cpp`,
 `code/nb_gluecx.py`. Outputs in `code/nb_out/`.
 
 Notation (STATE.md §0): l(G) = n − p(G) = max number of edges of a linear forest (subgraph whose components are paths),

@@ -1,6 +1,6 @@
 # nb_refuted_bridges — bridge statements for the non-bipartite case that are FALSE (explicit counterexamples; do not revisit)
 
-Author: R3 agent "nonbipartite-KB-bridge" (2026-11-27). Every item is REFUTED by an explicit graph found by exhaustive search; the
+Author: R3 agent "nonbipartite-KB-bridge". Every item is REFUTED by an explicit graph found by exhaustive search; the
 smallest size is stated. Notation: l = n − p, tau = n − f, oct = n − b; nt(H) = number of components of H with ≥ 2 vertices;
 l_M = max edges of a linear forest containing the matching M. Code and outputs: `code/nb_*.cpp`, `code/nb_out/`.
 

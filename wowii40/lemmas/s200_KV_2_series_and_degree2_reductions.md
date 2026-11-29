@@ -1,6 +1,6 @@
 # s200_KV_2 — Claim KV: series reduction, degree-2 reductions, and exhaustive verification for n <= 15
 
-Author: swarm200 job w40_KV_2 (2026-11-28). Work dir (all code and outputs):
+Author: swarm200 job w40_KV_2. Work dir (all code and outputs):
 `<repo>/pipeline/attempts/swarm200/w40_KV_2/`.
 Builds on `peel_KV_endpoint_konig.md` (KV1–KV7) and `peel_critical_structure.md` (C1–C4).
 **NO complete proof of Claim KV, H1, H2 or Conjecture 40 is claimed.** Every item carries its own label.

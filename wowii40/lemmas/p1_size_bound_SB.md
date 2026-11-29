@@ -1,6 +1,6 @@
 # p1_size_bound_SB — a minimal counterexample to P1 has |T| + 1 ≤ |B| ≤ 2|T| − 1 (Lemmas SB, SB')
 
-Author: R3 agent "p1-counterexample-data", 2026-11-27. Notation of `konig_pure_form.md`: sets A_t ⊆ B (t ∈ T), c(S) = #{t : |A_t − S| ≤ 1},
+Author: R3 agent "p1-counterexample-data". Notation of `konig_pure_form.md`: sets A_t ⊆ B (t ∈ T), c(S) = #{t : |A_t − S| ≤ 1},
 HP: c(S) ≤ |S| for all S ⊆ B. For P ⊆ T: A(P) = ∪_{t∈P} A_t, nu(P) = max |X| over X ⊆ A(P) with |X ∩ A_t| ≤ 1 for all t ∈ P ("packing").
 Lemma H (R2, proved): HP ⟺ |A(P)| − nu(P) ≥ |P| for all nonempty P.
 

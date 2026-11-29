@@ -1,6 +1,6 @@
 # s200 LIT_2 — literature-type sufficient conditions for WOWII Conj 40 (Chvátal–Erdős sharpened, degeneracy, treewidth)
 
-Agent: s200 w40_LIT_2 (2026-11-28). Work dir (all scripts/outputs): `attempts/swarm200/w40_LIT_2/`.
+Agent: s200 w40_LIT_2. Work dir (all scripts/outputs): `attempts/swarm200/w40_LIT_2/`.
 **Overall status: Conj 40, H1, H2 remain OPEN.** This file contains two PROVED sufficient conditions (Theorems A, B), one
 CONJECTURED inequality with exhaustive tests (BT / LP) and its conditional consequence (Theorem C), and coverage data showing
 exactly where every known "theorem from the literature" stops. No dead end of STATE §5 is revisited.

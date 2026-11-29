@@ -1,6 +1,6 @@
 # s200_K_2 — square-free 2-matchings: HP ⟹ a T-saturating system of pairs with no 4-cycle; l(G) ≥ ⌈5τ/3⌉ + 1 for bipartite G
 
-Author: swarm200 agent w40_K_2 (angle: Claim K via matroid intersection / min–max duality), 2026-11-28.
+Author: swarm200 agent w40_K_2 (angle: Claim K via matroid intersection / min–max duality).
 Scripts and outputs: `attempts/swarm200/w40_K_2/` (`k2_run.sh` reproduces everything quoted here).
 **Claim K, P, P1, H1 are NOT proved here.** What is proved is the best constant a polynomial min–max theorem can give:
 the unconditional bound l ≥ ⌈3τ/2⌉ of Corollary L32 (`konig_decoupling.md`) is improved to l ≥ ⌈5τ/3⌉ + 1.

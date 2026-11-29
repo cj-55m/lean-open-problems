@@ -1,6 +1,6 @@
 # s200_P1_2 — P1 as a rainbow Gallai–Milgram statement: reformulations, one sufficient criterion, a sharper conjecture (RGM), and what is refuted
 
-Author: swarm200 agent w40_P1_2, 2026-11-28. **P1 is NOT proved here (status of P1: OPEN / CONJECTURED).**
+Author: swarm200 agent w40_P1_2. **P1 is NOT proved here (status of P1: OPEN / CONJECTURED).**
 Every item is labelled PROVED / TESTED / CONJECTURED / REFUTED. Notation of `konig_pure_form.md`: sets A_t ⊆ B (t ∈ T), n = |B|, k = |T|,
 d = n − k, c(S) = #{t : |A_t − S| ≤ 1}, HP: c(S) ≤ |S| for all S. Code and outputs: `attempts/swarm200/w40_P1_2/` (`w40p12_run.sh` regenerates
 everything in `out/`; file names are given at each claim).
@@ -126,7 +126,7 @@ mode (N-C4), where only the counting form RGM survives.
 Next step: prove "a non-full Σ with mu(Σ − y) ≥ mu(Σ) for all y and mu(Σ∖t) ≥ mu(Σ) for all t has mu = rho" — i.e. classify the (V),(L)-irreducible
 families (lists: `grep IRREDUCIBLE out/mu_5_5_0.txt`); by Lemma 4.2 this is equivalent to RGM, hence would give P1, bipartite Conjecture 40 and H1.
 
-## 6. Addendum (resumed session, 2026-11-28): structure of the (V),(L)-irreducible families (TESTED) and one more refuted certificate
+## 6. Addendum (resumed session): structure of the (V),(L)-irreducible families (TESTED) and one more refuted certificate
 
 Reproducibility: the interrupted run was completed; `out/verify.txt`, `out/rgm_*.txt` now exist and reproduce §§1–4 (Lemma VC 6,917 families 0 mismatches;
 K_4 1-factorisation witness; N-G2; Theorem G counts 304/468 and 11,375/27,345; RGM clique/cliquesink 0 failures at n = 6, 7; N-G3 witness = FAIL 3 in

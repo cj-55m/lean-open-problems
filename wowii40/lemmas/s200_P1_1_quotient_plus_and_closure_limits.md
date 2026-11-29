@@ -1,6 +1,6 @@
 # s200_P1_1 — P1 is NOT proved. One closure lemma (tight quotient in the surplus class), a Hall-violator lemma for point orders, and four new refuted induction schemes
 
-Author: s200 job w40_P1_1, 2026-11-28. Angle: "real proof of P1 for all |T| (induction, matroid/Rado/Hall, augmenting paths)".
+Author: s200 job w40_P1_1. Angle: "real proof of P1 for all |T| (induction, matroid/Rado/Hall, augmenting paths)".
 RESULT: **P1 remains CONJECTURED (OPEN).** No proof of P1, H1, H2 or Conjecture 40. Nothing here was refereed.
 Labels: PROVED (complete written proof below) / TESTED (range stated, script named) / REFUTED (explicit witness, script named) / CONJECTURED.
 Setting and notation: `p1open_ham_form.md`. Family (A_t)_{t in T} on B, f(J) = #{t : |A_t ∩ J| >= 2}; (★): f(J) >= |J| − 1 for all J ⊆ B;

@@ -1,7 +1,7 @@
 REFEREE: false — (R3 referee 1) ONLY Lemma Z(c) as written: the second equivalence "Z = {r} iff ... i.e. r lies in at most one label" is false (witness: labels {012},{01}, h = (1,0), g = (0,1), r = 2 lies in one label but Z = {0,2}); the correct statement is "Z = {r} iff every label containing r has h(t) = r", which implies (not equivalent to) "r lies in at most one label". Everything else in this file is correct: Lemma U, F1-F4, Lemma R1 and Corollary R1a, Lemma Z(a),(b) re-read line by line; census n <= 6 recomputed independently (code/referee1_r3/ref1_r3_crit6.py: 668,988 labelled star-systems, 15,135 critical, 53 classes, 3 without a 2-label; n = 3,4,5: 3/21/315 labelled, 1/3/8 classes); P1-Ham and the G(v)-empty counts 16/232, 1,100/16,080 at n = 4, 5 reproduced; Lemma U padding equivalence and Lemma Z(a) re-tested (ref1_r3_checks.py).
 # p1open_ham_form — P1 is equivalent to a Hamiltonian (Berge) path statement; deletion step; alternating closures are tight sets
 
-Author: R3 agent "p1-cycle-opening", 2026-11-27. Every item is labelled PROVED / TESTED / CONJECTURED.
+Author: R3 agent "p1-cycle-opening". Every item is labelled PROVED / TESTED / CONJECTURED.
 Code: `code/p1open/` (verify_lemmas.py, star_enum.cpp, star_crit.cpp, claimx.cpp, randx.cpp, p1plus.cpp, seg2.cpp).
 Context: `konig_pure_form.md` (HP, P1, Lemma RM, Lemma H, 5.2). P1 itself is NOT proved here.
 

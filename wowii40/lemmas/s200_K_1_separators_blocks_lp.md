@@ -1,6 +1,6 @@
 # s200_K_1 — Claim K through matroid intersection / LP: what the two-matroid tools prove exactly (block class BL, cut-element reduction), and the LP form of the gap
 
-Author: swarm200 agent w40_K_1 (angle: Claim K directly; matroid intersection, LP duality), 2026-11-28.
+Author: swarm200 agent w40_K_1 (angle: Claim K directly; matroid intersection, LP duality).
 Scripts and outputs: `attempts/swarm200/w40_K_1/` (`k1_run_pure.sh`, `k1_run_cover.sh`, `k1_run_lp.sh` reproduce every number quoted here).
 **Claim K, P, P1, H1, H2 and Conjecture 40 are NOT proved here.** Status labels: PROVED / TESTED / CONJECTURED on every item.
 Companion file of the sibling agent with the same angle: `s200_K_2_squarefree_2matching.md` (Frank's min–max theorem, l ≥ ⌈5τ/3⌉ + 1); nothing below repeats it.

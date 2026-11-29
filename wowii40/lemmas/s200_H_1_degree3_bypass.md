@@ -1,6 +1,6 @@
 # s200_H_1 — Theorem H: universal-twin replacement of a closed neighbourhood (any degree), exact lifting criterion at degree 3, conditional reduction to minimum degree >= 4
 
-Author: swarm200 job `w40_H_1` (first agent on the Theorem-H angle), 2026-11-28. Not refereed.
+Author: swarm200 job `w40_H_1` (first agent on the Theorem-H angle). Not refereed.
 Work dir: `attempts/swarm200/w40_H_1/`. `w40h1_run_all.sh` reproduces every computational claim (sources `w40h1_dd.cpp`,
 `w40h1_d3.cpp`, `w40h1_lift_verify.py`; outputs `w40h1_dd_*out*.txt`, `w40h1_small_out.txt`, `w40h1_m7_out_0*.txt`,
 `w40h1_lift_verify_out.txt`).

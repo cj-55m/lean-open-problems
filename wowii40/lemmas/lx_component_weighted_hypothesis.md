@@ -1,6 +1,6 @@
 # lx_component_weighted_hypothesis — the hypothesis LX for P1 with a pre-existing linear forest L0 (elementary facts PROVED; the conjecture is only TESTED)
 
-Author: R3 agent "p1-counterexample-data", 2026-11-28. Notation of `konig_pure_form.md`: sets A_t ⊆ B (t ∈ T).
+Author: R3 agent "p1-counterexample-data". Notation of `konig_pure_form.md`: sets A_t ⊆ B (t ∈ T).
 Code: `code/r3data/test_l0.cpp` (modes 5, 6, 7), `code/r3data/lx_ind.cpp`, independent pure-Python verifier `code/r3data/lx_verify.py`.
 Outputs: `code/r3data/out/l0/`, `code/r3data/out/lx/`.
 

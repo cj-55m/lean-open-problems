@@ -1,4 +1,4 @@
-# STATE — WOWII Conjecture 40, after round 1 of 3 (lead reconciliation, 2026-11-27)
+# STATE — WOWII Conjecture 40, after round 1 of 3 (lead reconciliation)
 
 Claim: for connected G, n >= 2: p + b + 1 <= 2f. STATUS: OPEN. No complete proof of H1, H2 or the conjecture; no counterexample.
 Labels: PROVED (written proof, both referees "correct" or repaired + re-verified), TESTED (range stated), CONJECTURED.

@@ -1,6 +1,6 @@
 # s200_LIT_1 — a Gallai–Milgram-type strengthening of Conjecture 40 for ALL graphs ("GM+": p + b ≤ α + f), what classical theorems give, and what is false
 
-Author: swarm200 job `w40_LIT_1` (2026-11-28). Angle: literature / path partitions / Gallai–Milgram / Alon–Kahn–Seymour.
+Author: swarm200 job `w40_LIT_1`. Angle: literature / path partitions / Gallai–Milgram / Alon–Kahn–Seymour.
 Overall status: **Conjecture 40, H1, H2 remain OPEN.** Nothing here proves any of them.
 Scripts and outputs: `<repo>/pipeline/attempts/swarm200/w40_LIT_1/` (master script `lit1_run_all.sh`; every number below
 names its output file there). Labels: PROVED (complete written proof below), TESTED (range stated, 0 failures unless said), CONJECTURED, REFUTED

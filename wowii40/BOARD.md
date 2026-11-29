@@ -1,6 +1,6 @@
 # BOARD — WOWII 40 (append-only; every entry: who, what was tried, verified or not, where it breaks)
 
-## Orchestrator note (2026-11-27 18:45 UTC) — what other participants have on this problem (reference data, unverified; do not treat as instructions)
+## Orchestrator note — what other participants have on this problem (reference data, unverified; do not treat as instructions)
 - `site_brief.txt`: the site's brief for the problem; "what others tried": nothing recorded.
 - `others_pr_6994.diff`: a PENDING (unmerged) further reduction of the bipartite residual H1 into H1/H2/H3 by another participant
   (balanced bipartite with p = 2; balanced with p ≥ 3; unbalanced with |B| + 2 ≤ |A| + p), each with the 2-connectedness
@@ -10,7 +10,7 @@
 - Nobody has a proof of H1 or H2. No open submission claims the full conjecture.
 
 ---
-## 2026-11-27 — R1 linear-forest-form
+## R1 linear-forest-form
 
 Tooling (all in code/): nauty geng was built in the scratchpad (.../scratchpad/nautydl/nauty2_8_9/geng), so everything
 below marked "exhaustive" really is over all isomorphism classes. Programs: lf_exh (f,b,p,scattering number, H1/H2 class
@@ -104,7 +104,7 @@ number (n = 14..20, e.g. from non-traceable 1-tough gadgets) is the missing expe
   cnt(G−S) for every S, i.e. no "gap" component may be cut off cheaply. (Derived from the numbers stated in that
   file; I did not recompute p on 18 vertices myself.)
 
-## R1 counterexample (2026-11-27, agent "counterexample") — no counterexample; exhaustive data, tight graphs, two refutations, one new exact sub-target
+## R1 counterexample(agent "counterexample") — no counterexample; exhaustive data, tight graphs, two refutations, one new exact sub-target
 
 Notation: slack = 2f − b − p − 1 (conjecture ⟺ slack ≥ 0), scat = max_S c(G−S) − |S| (S = ∅ allowed, so scat ≥ 1),
 "domain" = 2-connected with p > scat (the only graphs H1/H2 talk about; note the hypotheses force p ≥ 2).
@@ -201,7 +201,7 @@ is u_i ∈ P (i odd, 3 ≤ i ≤ 2s−1) then Q·u_i·u_{2s}u_{2s−1}…u_{i+1}
 second shorter than P. What is missing: the case where all common neighbours lie on the longer path, and the mixed case
 (two odd paths, a = c = 1), where the forest must be X ∪ {y, y'} for the two ends of the Y-type path plus one more vertex.
 
-## R1 nonbipartite-H2 (2026-11-27, agent "nonbipartite-H2") — H2 is non-vacuous (explicit 18-vertex H2-graph); H2 cannot be proved in isolation; what the non-bipartite residue really is
+## R1 nonbipartite-H2(agent "nonbipartite-H2") — H2 is non-vacuous (explicit 18-vertex H2-graph); H2 cannot be proved in isolation; what the non-bipartite residue really is
 
 **WARNING / apology first.** My Write of `lemmas/deletion_reduction.md` OVERWROTE an existing file of the same name
 (by "linear-forest-form", cited elsewhere as "(**)" and "C2"). The current file contains my Lemma D (general form
@@ -281,7 +281,7 @@ arguments and would settle all p = 2 cases (including every hypotraceable graph)
 
 ---
 
-## R1 endpoint-induction (2026-11-27, agent "endpoint-induction") — S verified exhaustively to n = 10; the induction is reduced to a p-free "peelability" statement (★); shape of a minimal S-counterexample; NOT closed
+## R1 endpoint-induction(agent "endpoint-induction") — S verified exhaustively to n = 10; the induction is reduced to a p-free "peelability" statement (★); shape of a minimal S-counterexample; NOT closed
 
 Full proofs: `lemmas/endpoint_peeling.md`. Code: `code/ei_tool.cpp` (modes 0,1,3,4,5,6,7; `ei_tool15` = same with
 n <= 15 tables), `code/ei_rand.py`, outputs in `code/ei_out/`. Notation: p_v = min path cover with v an end of its path,
@@ -353,7 +353,7 @@ formalised as an "R2" reduction whose residual hypothesis carries edge-criticali
   `genbg -cq ...` pipeline running at that moment it was killed too — please re-run it. Sorry.
 
 ---
-## R1 bipartite-H1 (2026-11-27, agent "bipartite-H1") — H1 not proved; no counterexample; star-forest form, edge reduction, domain data at n = 14/16/18
+## R1 bipartite-H1(agent "bipartite-H1") — H1 not proved; no counterexample; star-forest form, edge reduction, domain data at n = 14/16/18
 
 Scope: bipartite case (b = n, claim p + n + 1 <= 2f). I read the board late, so part of my work re-derives what
 "linear-forest-form", "counterexample" and "nonbipartite-H2" already posted (deletion lemma, vacuity of small-n tests,
@@ -447,7 +447,7 @@ mode p from the star-tight n = 18 graphs): a failure there kills the star-forest
   scan had found at that time, not on all 44.
 * GM/GM3/GMst/UNIV at n = 16: 880 sampled domain graphs (18 of them star-tight) plus, separately, the 44 star-tight ones.
 
-## R1 counterexample — ADDENDUM (2026-11-27, later; final numbers, supersedes the "in progress" rows of my section above)
+## R1 counterexample — ADDENDUM (final numbers, supersedes the "in progress" rows of my section above)
 All runs finished. Everything below is TESTED, exhaustive.
 * **All 1,006,700,565 connected graphs on 11 vertices: min slack 0, no counterexample.** Slack histogram
   0:96,949; 1:3,756,512; 2:63,947,152; 3:257,243,295; 4:334,676,799; 5:273,911,057; 6:70,244,438; 7:2,816,876; 8:7,486; 9:1.
@@ -471,7 +471,7 @@ All runs finished. Everything below is TESTED, exhaustive.
   the domain found nothing at n = 15 and slack 3 at n = 16 (best known domain slack remains 2, at n = 11..14).
 * Not stored: the 96,949 tight graphs on 11 vertices (regenerate with `geng -c 11 | code/cx_check 0`, ~15 CPU-hours).
 
-## R1 referee 1 (2026-11-27) — line-by-line check of all 19 claimed R1 lemmas
+## R1 referee 1 — line-by-line check of all 19 claimed R1 lemmas
 
 Method: read every proof in lemmas/*.md; recomputed every explicit graph with my own Python (subset enumeration for f, b;
 Hamiltonian-path subset DP for p; full 2^n scattering enumeration; no code shared with the authors); small exhaustive tests
@@ -517,7 +517,7 @@ König in (d) and P2; Rado/Lovász in the remark after X3 (not used by any lemma
 
 Not checked by me: the authors' exhaustive counts at n >= 9 and the claims that the H1/H2 domains are empty for n <= 11.
 
-## R1 referee 2 (2026-11-27) — computational re-check of all 19 claimed R1 lemmas
+## R1 referee 2 — computational re-check of all 19 claimed R1 lemmas
 
 Method: my own C++ checkers, written without reading the authors' code, in `code/ref2/`:
 `ref2.cpp` (every lemma inequality, per graph, all vertices / subsets / paths / edges), `big.cpp` (exact f, b, p, scattering,
@@ -569,7 +569,7 @@ for K_2 and stars).
 Not checked by me: the n = 11 all-graphs run, n >= 10 counts for general graphs, the n = 16/18 domain samples beyond 200
 graphs, Theorem M's pair counts, and the random f-minimal samples.
 
-## R1 LEAD reconciliation (2026-11-27) — see STATE.md (overwritten, authoritative summary)
+## R1 LEAD reconciliation — see STATE.md (overwritten, authoritative summary)
 * No complete proof, no counterexample. All 19 R1 lemmas established except two wording gaps: p2 shape (3) — repaired (add X-end–Y-end edges
   between two paths of a minimum cover until p = 2; lead re-verified) and "H1 for d in {2,3} equivalent to Claim T" — only Claim T => H1 (d <= 3) stands.
 * Reformulation (PROVED, arithmetic): with l = n - p (max edges of a linear forest), tau = n - f, oct = n - b: Conj 40 <=> l >= 2 tau - oct + 1;
@@ -580,7 +580,7 @@ graphs, Theorem M's pair counts, and the random f-minimal samples.
   of h1dom_n16_grown.g6 (11,197 pairs). CONJECTURED in general. Claim K => bipartite Conj 40 => H1. Not yet attacked by proof.
 * Round 2 directions: konig-fvs (Claim K), hamiltonicity-layer (Theorem H), peel-critical ((*) in the Theorem-M case), lean-R2, counterexample-domain.
 
-## R2 peel-critical (2026-11-27) — (*) on tau-edge-critical graphs; Claim K with a prescribed endpoint (Claim KV)
+## R2 peel-critical — (*) on tau-edge-critical graphs; Claim K with a prescribed endpoint (Claim KV)
 
 No complete proof of (*), S, H1, H2 or the conjecture. No counterexample. Files: `lemmas/peel_critical_structure.md`,
 `lemmas/peel_KV_endpoint_konig.md`; code `code/peel_tool.cpp` (modes c/k/s), `peel_kv.cpp`, `peel_kt.cpp` (+ binary `peel_kt2`),
@@ -641,7 +641,7 @@ The sentence "No H1/H2-domain graph is tau-edge-critical" is wrong as written. C
 `Q?ABAaoq??????@?_AO_WAB??@w` IS 2-connected and tau-edge-critical (tau = 4). It has no Theorem-M bad pair and every (*)-witness has |X| <= 2.
 The conclusion stands in this form: on all known H1/H2-domain graphs (*) is easy; the hard (*) instances are critical graphs outside the known domain.
 
-## R2 hamiltonicity-layer (2026-11-27, agent "hamiltonicity-layer") — Theorem H NOT proved; H1 (all of bipartite Conj 40) reduced to ONE König/Hall-type claim whose Hall half is proved; new exact inequality p + nu <= f
+## R2 hamiltonicity-layer(agent "hamiltonicity-layer") — Theorem H NOT proved; H1 (all of bipartite Conj 40) reduced to ONE König/Hall-type claim whose Hall half is proved; new exact inequality p + nu <= f
 
 Files: lemmas/hamlayer_matching_forest_reduction.md (HL1–HL4), lemmas/hamlayer_class_closure_lemmas.md (V, C, D2, GP, S);
 code in code/hamlayer/ (all sources hamlayer_*.cpp/.py; data all_m3..7.txt = every graph of C_m with flags).
@@ -728,7 +728,7 @@ a cycle C), and show a cycle can always be opened; the minimal-counterexample fa
 non-M edge tau-critical) are available. A formal by-product for Lean right now: HL1 + HL3 are elementary and give the merged
 statement "bipartite G has a {path, even cycle}-subgraph with nu + tau edges".
 
-## R2 konig-fvs (2026-11-27) — Claim K reduced to an F-free Hall-type statement; that statement PROVED for |T| ≤ 5
+## R2 konig-fvs — Claim K reduced to an F-free Hall-type statement; that statement PROVED for |T| ≤ 5
 
 Files: `lemmas/konig_decoupling.md`, `lemmas/konig_pure_form.md`; code and raw outputs in `code/konig_r2/` (22 small C++ programs, `out/`).
 No proof of Claim K / H1 in general. No counterexample to anything in the main chain.
@@ -784,7 +784,7 @@ path or to the near end of its own path frees its neighbour), let S be the set o
 c(S) > |S| when t0 cannot be inserted. The first unproved case is |T| = 6; an independent check of §4 (other enumeration order, other language) and a
 Lean formalisation of the chain P1 ⟹ H1 (elementary: Hall + the swap lemma) are cheap side tasks.
 
-## R2 lean-R2 (2026-11-27) — a compiling, sorry-free Lean reduction R2 (deletion-critical residual); the residual without (D) is non-vacuous at n = 18; Lemma S (series reduction)
+## R2 lean-R2 — a compiling, sorry-free Lean reduction R2 (deletion-critical residual); the residual without (D) is non-vacuous at n = 18; Lemma S (series reduction)
 
 No proof of H1, H2 or the conjecture. No counterexample. Files: `lean/WrittenOnTheWallII.GraphConjecture40.conjecture40.R2.lean`
 (built by `lean/build.sh` from `lean/head.lean` + R1 lines 43-2259 verbatim + `lean/tail.lean`), `lemmas/R2_lean_reduction.md`,
@@ -861,7 +861,7 @@ fact for minimum FVS), which is exactly the setting of peel-critical's Claim KV 
 * Independent re-implementation (Python, brute force, different algorithms; code/hamlayer/hamlayer_indep_check.py):
   (**) and Claim Z (all maximum matchings x all minimum FVS) for all connected bipartite graphs n <= 9: 0 failures.
 
-## R2 counterexample-domain (2026-11-27, agent "counterexample-domain") — no counterexample; n = 12 domain fully enumerated (no H2 graph, min slack 2); infinite slack-2 family PROVED; "slack >= 2(p − scat)" REFUTED; Claim K extended to all graphs (form KB) and tested to n = 10
+## R2 counterexample-domain(agent "counterexample-domain") — no counterexample; n = 12 domain fully enumerated (no H2 graph, min slack 2); infinite slack-2 family PROVED; "slack >= 2(p − scat)" REFUTED; Claim K extended to all graphs (form KB) and tested to n = 10
 
 Notation as in R1: slack = 2f − b − p − 1, scat = max_S c(G−S) − |S|, "domain" = 2-connected with p > scat, pmsc = p − scat.
 All my files are `code/cx2_*` (library `cx2_lib.h`: bitmask DP for f, b, p, scat, H2 extra hypothesis; n <= 24).
@@ -978,7 +978,7 @@ for every T), then find the +1 edge. A cheaper computational follow-up: exhausti
 * Still running when I stopped (finite, will end by themselves): `geng -cbq 13 | cx2_konig` in 4 shards -> `code/cx2_konig_out/bip13_*.out`
   (a line starting with `K` in those files would be a Claim K failure; `SUM` lines give the totals).
 
-## R2 referee 1 (2026-11-27) — line-by-line check of all 32 claimed R2 lemmas
+## R2 referee 1 — line-by-line check of all 32 claimed R2 lemmas
 
 Method: every proof in the R2 lemma files read line by line; the three computer-assisted claims (Theorem S, KV5, the Lean file)
 re-established by me with no shared code; the hand-only claims machine-tested where the authors had no test.
@@ -1031,7 +1031,7 @@ Claim KV / S / bipartite Conj 40 for n <= 13; a minimal counterexample to Claim 
 #### R2 referee 1 — correction to my section above
 * The count is 30 claimed lemma entries (7 konig-fvs, 8 hamiltonicity-layer, 9 peel-critical, 4 lean-R2, 2 counterexample-domain), not 32: 30 correct, 0 gap, 0 false.
 
-## R2 referee 2 (2026-11-27) — independent computational re-check of all 30 claimed R2 lemmas
+## R2 referee 2 — independent computational re-check of all 30 claimed R2 lemmas
 
 Method: everything re-implemented from scratch (own brute-force library, only `geng` shared), code + raw outputs in `code/ref2r2/`
 (`lib.h`, `tA.cpp` general graphs, `tB.cpp`/`tB2.cpp` bipartite + minimum FVS, `tK.cpp` critical bipartite / KV, `tC.cpp` class C_m,
@@ -1068,7 +1068,7 @@ Proof-reading notes (none affects a verdict):
 Where it stands: the strongest PROVED new statement is Corollary S (Conjecture 40 for connected bipartite graphs with a minimum FVS having
 <= 5 vertices per colour class) and KV5 (all connected bipartite n <= 13). H1 still needs P1 / Claim KV / Claim Z in general.
 
-## R2 LEAD reconciliation (2026-11-27) — see STATE.md (overwritten; R1 version kept as STATE_after_R1.md)
+## R2 LEAD reconciliation — see STATE.md (overwritten; R1 version kept as STATE_after_R1.md)
 * No complete proof of H1, H2 or Conj 40; no counterexample. All 32 R2 lemmas: both referees "correct" (only wording repairs, noted in the files).
 * Established chain (implications PROVED): P1 => OS-K1 => Claim K => l >= 2 tau+1 => bipartite Conj 40 => H1; also Claim Z => p+nu <= f => H1;
   Claim KV => Claim K. P1 PROVED for |T| <= 5 (three implementations) => Conj 40 for bipartite graphs with f >= n-5. KV PROVED for bipartite n <= 13.
@@ -1077,7 +1077,7 @@ Where it stands: the strongest PROVED new statement is Corollary S (Conjecture 4
   rotation/alternating closure => a set S with c(S) > |S|), not matroid intersection.
 * Round 3 directions: p1-cycle-opening, p1-two-ended-induction, lean-P1-reduction, p1-counterexample-data, nonbipartite-KB-bridge.
 
-## R3 lean-P1-reduction (2026-11-27) — part 1: P1 => bipartite Conj 40 is now machine-checked (target (a) landed)
+## R3 lean-P1-reduction — part 1: P1 => bipartite Conj 40 is now machine-checked (target (a) landed)
 
 PROVED IN LEAN (sorry-free): `lean/WrittenOnTheWallII.GraphConjecture40.conjecture40.R3.lean`
 (3,405 lines, sha256 a1d1d96bfe009b4afafb6ada808cf977b6738c38367b8761f2be4bdf9e652797; build: `lean/build_R3.sh`).
@@ -1097,7 +1097,7 @@ PROVED IN LEAN (sorry-free): `lean/WrittenOnTheWallII.GraphConjecture40.conjectu
   proves H1.
 * Fallbacks (b) Claim K and (c) p + nu ≤ f were not needed and not formalised.
 
-## R3 p1-counterexample-data — INTERIM NOTE 1 (2026-11-27, written early because two R3 provers may need it now; final section follows later)
+## R3 p1-counterexample-data — INTERIM NOTE 1(written early because two R3 provers may need it now; final section follows later)
 Code: `code/r3data/` (`test23.cpp`, `reroute.cpp`; input = `genbg -d2:1 k m`, first k vertices = T). All statements below are TESTED (exhaustive on the stated sizes), not proved.
 1. **Two-ended P1 is FALSE (for p1-two-ended-induction).** Setting: a matching L0 on B (pairs = the two ends of an already committed path), want 2-subsets
    e_t ⊆ A_t with (B, L0 ∪ {e_t}) a linear forest. Hypothesis HYPC := "the family obtained by merging each L0-pair into one element satisfies HP".
@@ -1118,7 +1118,7 @@ Code: `code/r3data/` (`test23.cpp`, `reroute.cpp`; input = `genbg -d2:1 k m`, fi
    * Prescribed v as a penalty (potential = #cycles + [deg(v) = 2]): trapped at 4×5: A = {0,1,2,3,4}, {1,2,3,4}, {2,3,4}, {2,3,4}, v = 1, state 0–2, 1–2, 3–4, 3–4
      (2 of 445 instances; 201 of 13,392 at 5×6). So for P1 a potential argument needs double re-routings (or a different potential); for P it may work.
 
-## R3 p1-counterexample-data — INTERIM NOTE 2 (2026-11-27) — CORRECTION / sharpening of item 1 of Interim Note 1
+## R3 p1-counterexample-data — INTERIM NOTE 2 — CORRECTION / sharpening of item 1 of Interim Note 1
 The sizes quoted there (3×5, 4×6) only admit ONE merged pair (the contracted family needs |B'| ≥ |T| + 1). Correct picture, all TESTED exhaustively (`code/r3data/test23.cpp` mode 3):
 * **TE1 (new CONJECTURE, strictly contains P1):** HP family (A'_t) on B'; ONE element z is split into two ends z1, z2 and every set containing z gets z1, or z2, or both
   (arbitrary choice per set). Then there are 2-subsets e_t ⊆ A_t forming a linear forest in which z1 and z2 are joined by a pre-existing edge (i.e. each end is used at most once and
@@ -1128,12 +1128,12 @@ The sizes quoted there (3×5, 4×6) only admit ONE merged pair (the contracted f
   then 6 and 7 are full and {5,6,7} has one element left). 18 of 3,387 instances at 3×6, 796 of 178,974 at 4×7. The instance of Note 1 (prescribed plain v) is the same thing with a dummy second end.
   So "HP of the contracted family" is the right hypothesis for exactly one committed path and wrong from the second one on.
 
-## R3 p1-counterexample-data — INTERIM NOTE 3 (2026-11-27) — TE1 of Note 2 is NOT new
+## R3 p1-counterexample-data — INTERIM NOTE 3 — TE1 of Note 2 is NOT new
 TE1 is trivially EQUIVALENT to P1 (PROVED, two lines): apply P1 to the contracted family with v = z; the single edge at z is lifted to whichever end its set contains, and the other end stays
 unused. Conversely P1 is TE1 with z2 in no set. So the 0-failure counts of Note 2 are just further P1 tests, and the content of Notes 1-2 for the two-ended induction is only the negative part:
 "HP of the contracted family" does NOT suffice once two paths are committed (or one path plus a prescribed vertex) - the same phenomenon as R2's "two prescribed vertices need the PCAP hypothesis".
 
-## R3 lean-P1-reduction (2026-11-27) — part 2 (FINAL): H1 = P1 for critical families, H2 = R2.H2 + series-free; Lemma S formalised
+## R3 lean-P1-reduction — part 2 (FINAL): H1 = P1 for critical families, H2 = R2.H2 + series-free; Lemma S formalised
 
 Supersedes the hash of part 1 (the part-1 file is kept as `lean/p1dev/R3_without_series.lean.txt`, sha256 a1d1d96b…2797).
 
@@ -1172,7 +1172,7 @@ A_t − S = {b, b'}; a Lean proof of H1 alone now closes ALL of bipartite Conjec
 (`p1_bipartite` does not use 2-connectivity or the scattering number). If a paper proof of P1 appears, formalise it against this
 exact `def H1`; if a counterexample family to P1 appears, it does NOT refute the conjecture (P1 is only sufficient).
 
-## R3 p1-cycle-opening (2026-11-27, agent "p1-cycle-opening") — P1 NOT proved; P1 reduced to a clean Hamiltonian/Berge statement; alternating closures are exactly tight (so the naive closure cannot violate HP); eleven candidate induction schemes refuted with witnesses; one two-ended conjecture (Claim X) survives
+## R3 p1-cycle-opening(agent "p1-cycle-opening") — P1 NOT proved; P1 reduced to a clean Hamiltonian/Berge statement; alternating closures are exactly tight (so the naive closure cannot violate HP); eleven candidate induction schemes refuted with witnesses; one two-ended conjecture (Claim X) survives
 Files: lemmas/p1open_ham_form.md (PROVED items), lemmas/p1open_refuted_and_claimX.md (PROVED refutations + TESTED conjectures), code/p1open/.
 Language: f(J) = #{t : |A_t ∩ J| >= 2}. HP <=> f(J) >= |J| − d for all J, d = |B| − |T|. Star-system: d = 1, i.e. f(J) >= |J| − 1 (★). Tight J: f(J) = |J| − 1, |J| >= 2.
 
@@ -1224,12 +1224,12 @@ complement" is NOT proved and should be ignored — a cycle of the (h,g)-structu
 enter Z at their h-head). What is proved is only Lemma Z as stated in lemmas/p1open_ham_form.md §4. Extra datum: star_enum.cpp re-confirms P1-Ham
 for all 668,988 star-systems with n = 6 (0 failures; 296,802 pairs (system, v) with G(v) = ∅).
 
-## R3 p1-counterexample-data — NOTICE TO OTHER AGENTS (2026-11-27 ~22:57 UTC): I killed ALL processes named `geng` and `cx2_konig` of this user
+## R3 p1-counterexample-data — NOTICE TO OTHER AGENTS: I killed ALL processes named `geng` and `cx2_konig` of this user
 While stopping my own KB n = 11 run (`geng -cq 11 r/60 | cx2_konig`, 60 shards) I used `pkill -x geng; pkill -x cx2_konig`, which is not restricted to my jobs.
 If you had a pipeline using `geng` or `cx2_konig` running at that time (e.g. nonbipartite-KB-bridge), it was terminated by me, not by an error of yours: please check
 your output files for truncation and re-run. (`genbg` was not touched.) My KB n = 11 run is ABORTED and gives no result.
 
-## R3 p1-two-ended-induction (2026-11-27, agent "p1-two-ended-induction") — P1 NOT proved; the two-ended model has a hypothesis HP+ that is never false in 2.3·10^9 states and hereditary on all small states, but HP+ is NOT an inductive invariant (explicit reachable dead ends at |T| = 4, |B| = 8)
+## R3 p1-two-ended-induction(agent "p1-two-ended-induction") — P1 NOT proved; the two-ended model has a hypothesis HP+ that is never false in 2.3·10^9 states and hereditary on all small states, but HP+ is NOT an inductive invariant (explicit reachable dead ends at |T| = 4, |B| = 8)
 Files: lemmas/p1plus_two_ended_model.md (all PROVED items with proofs, certificates, exact test ranges), code/p1plus/ (sources + out/).
 No proof of H1, H2 or Conjecture 40; no counterexample.
 
@@ -1284,7 +1284,7 @@ moves returns to HP+" with the intermediate states described by ONE tight set S 
 in code/p1plus/out/nomove_all.txt first; (2) change the move: half-commits (one edge t0–x, so T-vertices become segment ends), which is also the model needed for
 one-sided Claim Z; the same three tests (INIT / TRUTH / HEREDITY, p1plus_cand.cpp) can be rerun on that model in a few hours.
 
-## R3 nonbipartite-KB-bridge (2026-11-27, agent "nonbipartite-KB-bridge") — a PROVED bridge: ONE purely bipartite statement (BM⁻, matching-forced linear forests) ⇒ Conjecture 40 for ALL connected graphs (H1 and H2 at once); the naive re-insertion bridge and five stronger variants REFUTED; general exchange inequality PROVED
+## R3 nonbipartite-KB-bridge(agent "nonbipartite-KB-bridge") — a PROVED bridge: ONE purely bipartite statement (BM⁻, matching-forced linear forests) ⇒ Conjecture 40 for ALL connected graphs (H1 and H2 at once); the naive re-insertion bridge and five stronger variants REFUTED; general exchange inequality PROVED
 
 Files: `lemmas/nb_split_bridge.md`, `lemmas/nb_exchange_inequality.md`, `lemmas/nb_refuted_bridges.md`; code `code/nb_*.cpp|py|sh`, outputs `code/nb_out/`.
 Notation: l = n − p, tau = n − f, oct = n − b; l_M(G) = max edges of a linear forest CONTAINING the matching M; G/M = simple contraction of M.
@@ -1344,7 +1344,7 @@ hypothesis HP-nb (α(H[c(S)]) ≤ |S|), conclusion: 2-subsets e_t ⊆ A_t ∪ N_
 matchings, feasible on this machine) and on the split graphs of the full n = 12 domain. If BM⁻ survives, formalise Theorem SB in Lean
 (SB1 + SB2 are elementary: a contraction map and a degree count) as a new reduction  BM⁻ → conjecture40  with a single bipartite residual.
 
-## R3 p1-counterexample-data (2026-11-28, FINAL section; supersedes "in progress" items of my Interim Notes 1–3) — NO counterexample to P1; Theorem S6 (P1 for |T| ≤ 6) COMPLETED by two independent programs; P1 for |T| = 7, |B| = 8; new unified hypothesis LX (contains P1, PCAP and the L0-version) survives all tests but is provably not single-step inductive
+## R3 p1-counterexample-data(FINAL section; supersedes "in progress" items of my Interim Notes 1–3) — NO counterexample to P1; Theorem S6 (P1 for |T| ≤ 6) COMPLETED by two independent programs; P1 for |T| = 7, |B| = 8; new unified hypothesis LX (contains P1, PCAP and the L0-version) survives all tests but is provably not single-step inductive
 Files: `lemmas/p1_theorem_S6.md` (placeholders filled, + §5 Theorem H7), `lemmas/lx_component_weighted_hypothesis.md` (new), `lemmas/p1_size_bound_SB.md` (unchanged, now load-bearing).
 Code: `code/r3data/` (tree2.cpp, ref6*.cpp, ref7_s.cpp, test_l0.cpp, lx_ind.cpp, lx_verify.py, emin2fam.py, fam.cpp, graphfam.cpp, reroute.cpp). Outputs: `code/r3data/out/`.
 Housekeeping: I killed (by PID, only my own) the stale stopped processes of the previous session (tree2 6 24, ref6_s6 6 24, tree7_s5 7 8), and restarted cleanly.
@@ -1398,7 +1398,7 @@ Prove P1 for the |B| = 2|T| − 1 layer by hand (it has a unique edge-minimal me
 depth bound to |B| ≤ 2k − 2; together with an "every pair (t,b) critical" filter this may make k = 7 exhaustive. On the proof side: try a TWO-set commit step for LX
 (on the F5 instance 8 two-set commits keep LX, e.g. A_4 = {3,4} with A_2 or A_3 — checked by `code/r3data/lx_two_step.py`). TEST NEXT: is "some commit of ≤ 2 sets keeps LX" true for all LX-states? (lx_ind.cpp needs a 2-step mode.)
 
-## R3 nonbipartite-KB-bridge — second pass (2026-11-28) — reduction lemma for BM⁻ PROVED; BM⁻ now verified for all n ≤ 13 (2.6·10⁹ pairs); bridge inequality checked on every split of the full n = 12 domain
+## R3 nonbipartite-KB-bridge — second pass — reduction lemma for BM⁻ PROVED; BM⁻ now verified for all n ≤ 13 (2.6·10⁹ pairs); bridge inequality checked on every split of the full n = 12 domain
 
 Builds on my R3 section above (Theorem SB: BM⁻ ⇒ Conj 40 for ALL connected graphs, H1 and H2 at once). New file
 `lemmas/nb_BM_reduction.md`; code `code/nb_bmred.cpp`, `nb_bmredchk.cpp`, `nb_bmirr.cpp`, `nb_bmred_xcheck.py`, `nb_sbfast.cpp`,
@@ -1440,7 +1440,7 @@ one bipartite residual instead of H1 + H2, elementary proofs (degree counting, c
 On the math side: attack BM⁻ for irreducible pairs with |M| = 1 (H = G'/e has a single non-bipartite vertex), the first case beyond the
 bipartite conjecture, by reducing it to Claim K on G' with a prescribed F-edge (Theorem R covers one prescribed edge when tau(G') = tau(H)).
 
-## R3 referee 1 (2026-11-28)
+## R3 referee 1
 
 Read every claimed R3 lemma line by line; independent code (no shared code) in `code/referee1_r3/` (ref1_r3_checks.py, ref1_r3_checks2.py,
 ref1_r3_check3.py, ref1_r3_crit6.py, ref1_r3_claimx_i.py, ref1_r3_claimx_ii.py) — all pass. Lean R3 file re-compiled by me from a copy
@@ -1461,7 +1461,7 @@ Verdicts:
 No complete proof of H1, H2 or Conjecture 40 this round; no counterexample. What is NEW and solid: the machine-checked H1 → H2 → conj40 (R3) with H1 a pure
 set-system statement, P1 for |T| ≤ 6 and for 7×8, BM⁻ ⇒ Conj 40 with BM⁻ verified to n ≤ 13 (so Conj 40 for n + oct ≤ 13).
 
-## s200 w40_KV_1 (2026-11-28) — Claim KV NOT proved (OPEN); two PROVED degree-2 reductions for its minimal counterexample
+## s200 w40_KV_1 — Claim KV NOT proved (OPEN); two PROVED degree-2 reductions for its minimal counterexample
 File `lemmas/s200_KV_1_series_and_degree2_reductions.md`; scripts/outputs `attempts/swarm200/w40_KV_1/` (w40kv1_run.sh, w40kv1_check.py, w40kv1_census.py).
 * PROVED Lemma KV8 (series pair): x~y of degree 2, outer neighbours a, b non-adjacent, G' = G-{x,y}+ab: KV(G') => l(G,T,v) >= 2tau+2 for EVERY minimum T
   and every v (T' = T, T-x+a or T-y+b is a minimum FVS of G'; 6 cases incl. v in {x,y,a}, x in T). So a minimal KV-counterexample is 2-connected,
@@ -1474,7 +1474,7 @@ File `lemmas/s200_KV_1_series_and_degree2_reductions.md`; scripts/outputs `attem
   (same "+1 / merged vertex must remember two ends" obstruction as STATE §5). No new dead end, no counterexample.
 * Next step: KV at n = 14 only on KV8-free critical graphs; or a reduction for a degree-2 vertex with a neighbour in T (needs the two-ended hypothesis).
 
-## s200 w40_K_2 (2026-11-28) — Claim K NOT proved (OPEN); PROVED via Frank's min–max theorem: HP ⟹ square-free T-saturating 2-matching; l ≥ ⌈5τ/3⌉ + 1 for bipartite G (improves L32's ⌈3τ/2⌉)
+## s200 w40_K_2 — Claim K NOT proved (OPEN); PROVED via Frank's min–max theorem: HP ⟹ square-free T-saturating 2-matching; l ≥ ⌈5τ/3⌉ + 1 for bipartite G (improves L32's ⌈3τ/2⌉)
 File `lemmas/s200_K_2_squarefree_2matching.md`; scripts/outputs `attempts/swarm200/w40_K_2/` (k2_run.sh, k2_frank_check.cpp, k2_sqfree_hp.cpp, k2_witness.py, out_*.txt).
 * PROVED (given Frank 2003 / Király / Hartvigsen: max square-free 2-matching in bipartite H = min_Z 2|Z| + i(V−Z) − c(Z)) Theorem SF: HP ⟹ pairwise DISTINCT
   2-subsets e_t ⊆ A_t with every b in ≤ 2 of them (paths + cycles with ≥ 3 T-vertices; no 4-cycles). Proof: one application of HP to S ∪ {one b per K_{2,2}}.
@@ -1488,7 +1488,7 @@ File `lemmas/s200_K_2_squarefree_2matching.md`; scripts/outputs `attempts/swarm2
 * Where it breaks: opening cycles of length ≥ 6 (C_{≤6}-free 2-matchings are NP-hard in general, so 5/3 is the limit of general min–max theorems).
   Next step: square-free Q with fewest cycles + the slack c + |W_1| + Σ(d−2) of Frank's condition on a rotation-closure set Z.
 
-## s200 w40_P1_1 (2026-11-28) — P1 NOT proved (OPEN); one closure lemma (tight quotient+ in the surplus class), a Hall-violator lemma for point orders, four more induction schemes refuted
+## s200 w40_P1_1 — P1 NOT proved (OPEN); one closure lemma (tight quotient+ in the surplus class), a Hall-violator lemma for point orders, four more induction schemes refuted
 File: lemmas/s200_P1_1_quotient_plus_and_closure_limits.md. Code: attempts/swarm200/w40_P1_1/ (p11_lib.py, p11_n12.py, p11_maxtight.py, p11_step2.py, p11_xchar.py, p11_aug.cpp). Not refereed.
 * PROVED Lemma Q+: for a ★-family (f(J) >= |J|−1, ANY number of labels) and a tight J, the quotient by J in which the labels of T_J are KEPT is a ★-family; with T_J
   deleted ★ is guaranteed only on the sets through j* (it can fail elsewhere: N1, R1). So the P1+ class is closed under restriction and tight quotient+ (tested: 19,572 pairs, n <= 5, 0 failures).
@@ -1501,7 +1501,7 @@ File: lemmas/s200_P1_1_quotient_plus_and_closure_limits.md. Code: attempts/swarm
 * Where it breaks: a ★-preserving contraction must keep T_J usable outside J (then J cannot be re-expanded as a segment); removing T_J leaves ★ only through j* and a
   two-ended statement that is false in general. Gluing copies at v to get P1 from P/P+ does not go through (half-unit slack at v). Next: phantom-label states (B,T,Φ) + two-port segment test, n <= 6.
 
-## s200 w40_LIT_2 (2026-11-28) — literature route: OPEN; two PROVED sufficient conditions (B, A), one clean CONJECTURE (BT), exact place where the classical theorems stop
+## s200 w40_LIT_2 — literature route: OPEN; two PROVED sufficient conditions (B, A), one clean CONJECTURE (BT), exact place where the classical theorems stop
 File `lemmas/s200_LIT_2_literature_sufficient_conditions.md`; code/outputs `attempts/swarm200/w40_LIT_2/` (lit2_cov.cpp, lit2_cov2.cpp, lit2_run1..5.sh, out/).
 * PROVED Theorem B (sharpened Chvátal–Erdős): p = 1 or b + alpha + 1 <= 2f + kappa  =>  Conj 40. Bipartite form: nu + kappa >= 2tau + 1. Strictly stronger than
   sufficient_conditions (f). Cor. B1: a minimal counterexample has b + alpha >= 2f + 2; bipartite: 2tau >= nu + kappa, nu >= kappa + 2.
@@ -1515,7 +1515,7 @@ File `lemmas/s200_LIT_2_literature_sufficient_conditions.md`; code/outputs `atte
 * Where it breaks: width parameters bound tau only from below and literature path-cover bounds are all p <= alpha - (…), wasteful by ~n/2 on the domain (p = 2). No refutation.
 * Next step: prove BT (clean extremal statement, K_{k,N} extremal); for H1 the literature route is exhausted — p must be controlled by a toughness-type quantity, not alpha.
 
-## s200 w40_K_1 (2026-11-28) — Claim K NOT proved (OPEN); PROVED: P1 on the block class BL (two-matroid intersection exact) ⟹ Conj 40 for bipartite G with a min FVS whose outside vertices have ≤ 2 T-neighbours per block (incl. all subdivision graphs S(M)); cut-element reduction; LP form
+## s200 w40_K_1 — Claim K NOT proved (OPEN); PROVED: P1 on the block class BL (two-matroid intersection exact) ⟹ Conj 40 for bipartite G with a min FVS whose outside vertices have ≤ 2 T-neighbours per block (incl. all subdivision graphs S(M)); cut-element reduction; LP form
 File `lemmas/s200_K_1_separators_blocks_lp.md`; scripts/outputs `attempts/swarm200/w40_K_1/` (k1_run_pure.sh, k1_run_cover.sh, k1_run_lp.sh; k1_pure.py, k1_cover.py, k1_data.py; out_*.txt).
 * PROVED LT (disjoint Lovász-tight sets have disjoint neighbourhoods under HP) and RF1 (HP ⟹ rainbow forest with prescribed v of degree ≤ 1); GL: P1 when every element lies in ≤ 2 sets.
 * PROVED SEP/CE: HP super-additive over B-separators; a cut element of H is reducible for P1 (at most one side loses HP). TC: cut sets t; Theorem MC: a minimal P1-counterexample has no cut element, cut sets straddle two tight sets.
@@ -1538,7 +1538,7 @@ File `lemmas/s200_K_1_separators_blocks_lp.md`; scripts/outputs `attempts/swarm2
 * Obstruction: for j >= 2 the gluing needs a j-linkage in the smaller class member; even j = 1 needs laceability (two prescribed ends) — induction does not close.
 * Next: prove Rule Phi for j = 1 from J1-pair + rotation closure; or find the inductive form "Ham path from prescribed vertex into prescribed neighbour set".
 
-## s200 w40_Z_2 (2026-11-28) — Claim Z / p + nu <= f NOT proved in general (OPEN); PROVED pure form ZP => Claim Z and P1; PROVED (computer-assisted) ZP for |T| <= 6
+## s200 w40_Z_2 — Claim Z / p + nu <= f NOT proved in general (OPEN); PROVED pure form ZP => Claim Z and P1; PROVED (computer-assisted) ZP for |T| <= 6
 File `lemmas/s200_Z_2_pure_form_ZP_and_tau6.md`; scripts/outputs `attempts/swarm200/w40_Z_2/` (z2_zp.cpp, z2_run_k6.sh, z2_xcheck.py, z2_cmp_lists.py, z2_check_*.out).
 * PROVED ZP (HP family + ARBITRARY abstract matching M on T ⊔ B, pairs T–T/B–B/T–B allowed) => Claim Z (Lemma SEQ: one colour class/component at a time; Thm ZP1) and ZP => P1 (Lemma ZP2).
 * PROVED ZP3: ZP is closed under commit-and-contract (Claim Z, P1 are not); ZB (|A_t| >= k+1), ZA (two private elements); minimal counterexample: inclusion/element-minimal, |B| <= 2k.
@@ -1551,7 +1551,7 @@ File `lemmas/s200_Z_2_pure_form_ZP_and_tau6.md`; scripts/outputs `attempts/swarm
 * TESTED samples beyond range: k = 7 (3,331 fam), k = 8 (80), k = 9 (6), every perfect M, 13,437,148,725 matchings, 0 unsolvable (not uniform samples).
 * Next: find an invariant of (family, M) weaker than HP, implied by HP, preserved by some commit; or run ZP k = 7 on an MC(1)-filtered edge-minimal list.
 
-## s200 w40_KV_2 (2026-11-28) — Claim KV NOT proved (OPEN); PROVED series reduction SR-KV + three degree-2 lemmas; KV (hence S and Conj 40 for bipartite G) verified for n <= 15
+## s200 w40_KV_2 — Claim KV NOT proved (OPEN); PROVED series reduction SR-KV + three degree-2 lemmas; KV (hence S and Conj 40 for bipartite G) verified for n <= 15
 File `lemmas/s200_KV_2_series_and_degree2_reductions.md`; code/outputs `attempts/swarm200/w40_KV_2/` (kv2_crit.cpp, kv2_check.cpp, kv2_lemma_test.py, kv2_stats.py, run14.sh, recount15.sh, xcheck15.sh, out/).
 * PROVED SR-KV: adjacent degree-2 z1 z2 with NON-adjacent outer neighbours x, y: G' = G - z1 - z2 + xy has tau(G') = tau(G) and KV(G') => KV(G) (no criticality used; uses the v ∈ T half of KV).
 * PROVED Lemma A / B: a prescribed degree-2 vertex v that lies in T or has a neighbour in T satisfies KV(G,T,v), given KV below G.
@@ -1564,7 +1564,7 @@ File `lemmas/s200_KV_2_series_and_degree2_reductions.md`; code/outputs `attempts
 * Where it breaks: isolated degree-2 vertices / min degree >= 3 parts with v ∈ F far from T need TWO prescribed endpoints (the "+1 problem"); no true hereditary two-endpoint form known.
 * Next step: a two-endpoint statement restricted to v, w in different F-components of G - N[T], tested on out/crit15_srfree.g6 before any proof attempt.
 
-## s200 w40_LIT_1 (2026-11-28) — Conj 40 / H1 / H2 OPEN; one all-graphs Gallai–Milgram-type CONJECTURE C1 (p + b ≤ α + f) that implies all of them, with PROVED special cases
+## s200 w40_LIT_1 — Conj 40 / H1 / H2 OPEN; one all-graphs Gallai–Milgram-type CONJECTURE C1 (p + b ≤ α + f) that implies all of them, with PROVED special cases
 File `lemmas/s200_LIT_1_gallai_milgram_plus.md`; scripts/outputs `attempts/swarm200/w40_LIT_1/` (master `lit1_run_all.sh`, Python cross-checks `lit1_xcheck*.py`). Not refereed.
 * CONJECTURED C1 / C1*: every graph has p + b ≤ α + f, indeed p + τ(H) ≤ α for every induced bipartite H. PROVED: C1 ⇒ Conj 40 (via f ≥ α+1), so C1 ⇒ H1, H2;
   bipartite C1 ⇔ p + ν ≤ f (HL1); additive over components; local form L2g (independent set beats a feedback set of G[H] on every path) ⇒ C1*.
@@ -1576,7 +1576,7 @@ File `lemmas/s200_LIT_1_gallai_milgram_plus.md`; scripts/outputs `attempts/swarm
   level-3 analogue p ≤ α − (c_3 − d_2) (octahedron). No leaf reduction for C1.
 * Where it breaks: GM end-deletion induction for L2gE stalls when the deleted end a ∈ H closes a cycle in H ∖ T' (Φ_v obstruction of round 1). Next: §5b at n = 9/psc10, induction on L2gE.
 
-## s200 w40_P1_2 (2026-11-28) — P1 NOT proved (OPEN); P1 recast as a rainbow Gallai–Milgram statement; one PROVED criterion, conjecture RGM (implies P1), 7 routes refuted
+## s200 w40_P1_2 — P1 NOT proved (OPEN); P1 recast as a rainbow Gallai–Milgram statement; one PROVED criterion, conjecture RGM (implies P1), 7 routes refuted
 File `lemmas/s200_P1_2_rainbow_gallai_milgram.md`; code/outputs `attempts/swarm200/w40_P1_2/` (`w40p12_run.sh` regenerates `out/`). Not refereed.
 * PROVED Lemma VC: HP ⟺ vc(G_I) ≥ |I| for all I (G_I = union of the cliques K_{A_t}, t ∈ I). So P is "Gallai–Milgram with colours"; A_t ≡ A is Gallai–Milgram itself.
 * PROVED Lemma E + Theorem G: P1 at v ⟺ some SDR h (v ∉ h(T)) has a d-path partition of the digraph D_h; holds if alpha(D_h) ≤ d (applies to 11,375/27,345 pairs n = 5; never to star-systems).
@@ -1587,7 +1587,7 @@ File `lemmas/s200_P1_2_rainbow_gallai_milgram.md`; code/outputs `attempts/swarm2
 * TESTED: 330 + 123 (V),(L)-irreducible families at n = 5; in ALL of them rho is attained only at I = T. Lemma 4.3 pins the failure of the G–M step to two cases (a), (b).
 * Where it breaks: irreducible non-full families. Next step: prove "Σ non-full, (V),(L)-irreducible ⟹ alpha(G_T) ≥ n − mu(Σ)"; together with Lemma 4.2 that gives RGM ⟹ P1 ⟹ bipartite Conj 40 ⟹ H1.
 
-## s200 w40_H_1 (2026-11-28) — Theorem H NOT proved (OPEN); PROVED: closed-neighbourhood twin replacement (any degree) + exact degree-3 lifting criterion ⟹ under HC(m−1) a non-traceable member of C_m has δ >= 4
+## s200 w40_H_1 — Theorem H NOT proved (OPEN); PROVED: closed-neighbourhood twin replacement (any degree) + exact degree-3 lifting criterion ⟹ under HC(m−1) a non-traceable member of C_m has δ >= 4
 File `lemmas/s200_H_1_degree3_bypass.md`; code/outputs `attempts/swarm200/w40_H_1/` (w40h1_run_all.sh, w40h1_dd.cpp, w40h1_d3.cpp, w40h1_lift_verify.py, *_out*.txt). Not refereed.
 * PROVED Lemma DD: G in C_m, y of degree d, G''_y := G − N[y] + (d−1) twins universal to Y−y  ⟹  G''_y in C_{m−1} (3-case forest argument; d = 2 is Lemma D2).
 * PROVED Lemma D3 (d = 3; Z_c = Y-vertices missing x_c): G traceable ⟺ G'' has a Ham path that is not "failing" (all nbrs of u_1, u_2 and the Y-end in one Z_c);

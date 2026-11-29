@@ -1,13 +1,13 @@
 # p1_theorem_S6 — P1 for |T| ≤ 6 by a complete orderly enumeration of "last-element-critical" families (and a 4th verification of |T| ≤ 5)
 
-Author: R3 agent "p1-counterexample-data", 2026-11-27. Notation and Lemmas A, B, H, 5.5 from `konig_pure_form.md` (R2, refereed).
+Author: R3 agent "p1-counterexample-data". Notation and Lemmas A, B, H, 5.5 from `konig_pure_form.md` (R2, refereed).
 Code: `code/r3data/tree.cpp` (+ `tree2.cpp` = same program with a faster HP test for large ground sets), independent re-implementation `code/r3data/ref6.cpp`.
 Outputs: `code/r3data/out/k6/job_*.txt` (240 jobs), `code/r3data/out/ref6/job_*.txt` (1,500 jobs).
 
 ## 1. Statement
 **Theorem S6 (computer-assisted).** P1 holds for every family with |T| ≤ 6: if c(S) ≤ |S| for all S ⊆ B, then for every v ∈ B there are 2-subsets
 e_t ⊆ A_t forming a linear forest on B in which v has degree ≤ 1.
-STATUS: PROVED (computer-assisted; complete enumeration finished 2026-11-28 01:20 UTC by two independent programs with identical isomorphism-invariant counts, 0 failures).
+STATUS: PROVED (computer-assisted; complete enumeration finished by two independent programs with identical isomorphism-invariant counts, 0 failures).
 Proof dependencies: Lemmas A, B, H, 5.5 of `konig_pure_form.md` (refereed), Theorem S (|T| ≤ 5, R2, refereed), Lemma SB2 of `p1_size_bound_SB.md` (|B| ≤ 2|T| − 1 for a minimal counterexample; PROVED, used for the depth bound M = 11).
 
 **Corollary S6.** WOWII Conjecture 40 (p + b + 1 ≤ 2f) holds for every connected bipartite graph that has a minimum feedback vertex set with at most 6
@@ -84,7 +84,7 @@ k = 6 with ref6 (M = 11, 1,500 jobs, `code/r3data/out/ref6m11/`): 362,784,116 no
   (`out/emin_k*.eval`; all other edge-minimal candidates have ≥ 2 path systems for every v). Minimum number of unrestricted path systems: 2, 4, 4, 8.
 * Random and annealed edge-minimal HP families for 6 ≤ k ≤ 12 never came below 2 path systems except near the chain (see BOARD, R3 p1-counterexample-data).
 
-## 5. Addendum (2026-11-28): |T| = 7, |B| = 8 — Theorem H7 (computer-assisted, two independent implementations)
+## 5. Addendum: |T| = 7, |B| = 8 — Theorem H7 (computer-assisted, two independent implementations)
 **Theorem H7.** P1 holds for every family with |T| = 7 and |B| = 8; equivalently (|B| = |T| + 1) every bipartite graph H on 7 + 8 vertices whose family
 satisfies HP has a Hamiltonian path starting at any prescribed vertex of B.
 Proof. Elements in no set cannot occur (deleting one leaves an HP family with |B| = |T|, impossible since c(B − x) = |T|). |A_t| ≤ 8 = k + 1 holds trivially.

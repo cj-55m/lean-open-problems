@@ -2,7 +2,7 @@ REFEREE NOTE (R2 referee 1): correct — sections 2, 3, 5 and Lemmas A, B re-rea
 
 # konig_pure_form — an F-free Hall-type statement (P1) that implies Claim K, bipartite Conjecture 40 and H1; proved for |T| ≤ 5
 
-Author: R2 agent "konig-fvs", 2026-11-27. Each item is labelled PROVED / TESTED / CONJECTURED.
+Author: R2 agent "konig-fvs". Each item is labelled PROVED / TESTED / CONJECTURED.
 Code: `code/konig_r2/` (konig_pure.cpp, konig_pcap.cpp, konig_pure_rand.cpp, konig_pure_small.cpp, konig_pure_k5.cpp, konig_caph*.cpp,
 konig_capb*.cpp, konig_red.cpp). Companion file: `konig_decoupling.md`.
 

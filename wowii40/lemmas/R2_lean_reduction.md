@@ -1,6 +1,6 @@
 # R2 reduction (Lean, sorry-free): H1' -> H2' -> Conjecture 40 with deletion-criticality hypotheses
 
-Author: R2 agent "lean-R2" (2026-11-27). Status: **PROVED and machine-checked in Lean 4** (file below compiles with
+Author: R2 agent "lean-R2". Status: **PROVED and machine-checked in Lean 4** (file below compiles with
 0 errors, 0 sorry; axioms = propext, Classical.choice, Quot.sound; passes the site lint for
 `reductions/WrittenOnTheWallII.GraphConjecture40.conjecture40.R2.lean`).
 

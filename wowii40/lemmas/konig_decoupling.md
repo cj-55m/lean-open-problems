@@ -1,6 +1,6 @@
 # konig_decoupling — Claim K splits into two independent one-sided problems; Hall/Lovász-type consequences of minimality
 
-Author: R2 agent "konig-fvs", 2026-11-27. Status of every item is given explicitly.
+Author: R2 agent "konig-fvs". Status of every item is given explicitly.
 Code: `code/konig_r2/` (konig_var.cpp, konig_k1.cpp, konig_k1big.cpp, konig_l32.cpp).
 
 ## Setting and notation

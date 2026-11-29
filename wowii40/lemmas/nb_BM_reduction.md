@@ -1,7 +1,7 @@
 REFEREE NOTE (R3 referee 1): correct — with one repair. (d) cites the Proposition of nb_split_bridge.md, which is stated for tau(G') <= 1, while (d) needs tau(H) = tau(G'/M) <= 1 (and tau(H) <= tau(G') only). Repair: tau(H) = 0 needs one edge (trivial); if tau(H) = 1 then tau(G') >= 1, so G' contains a cycle, and the Proposition's tau = 1 argument uses only that G' contains a cycle (|E| >= 4, G' not a star), giving l_M >= 3. (a), (b), (c), (e) and the 'n <= N iff irreducible n <= N' equivalence re-read line by line (all reductions only invoke BM- on subgraph pairs with <= n vertices). BM- re-tested independently on ALL labelled connected bipartite graphs n <= 6 and all matchings (46,884 pairs, 0 failures; code/referee1_r3/ref1_r3_checks2.py). The n <= 13 result is computer-assisted (not re-run by me).
 # nb_BM_reduction — reduction lemmas for the bridge statement BM⁻: a minimal counterexample is 2-connected and edge-critical
 
-Author: R3 agent "nonbipartite-KB-bridge", second pass (2026-11-28). Builds on `nb_split_bridge.md` (Theorem SB: BM⁻ ⇒ Conjecture 40 for
+Author: R3 agent "nonbipartite-KB-bridge", second pass. Builds on `nb_split_bridge.md` (Theorem SB: BM⁻ ⇒ Conjecture 40 for
 all connected graphs). Code: `code/nb_bmred.cpp`, `code/nb_bmredchk.cpp`, `code/nb_bmirr.cpp`; outputs `code/nb_out/bmred*`, `code/nb_out/irr/`.
 
 Notation. G' is a connected bipartite graph with n ≥ 2 vertices, M a matching of G', H = G'/M (simple contraction), π : V(G') → V(H).

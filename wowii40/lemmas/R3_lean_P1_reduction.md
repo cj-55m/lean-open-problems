@@ -1,6 +1,6 @@
 # R3 reduction (Lean, sorry-free): P1(critical) -> H2(series-free) -> Conjecture 40 — the bipartite residual is a pure set-system statement
 
-Author: R3 agent "lean-P1-reduction" (2026-11-27). Status: **PROVED and machine-checked in Lean 4**
+Author: R3 agent "lean-P1-reduction". Status: **PROVED and machine-checked in Lean 4**
 (0 errors, 0 sorry; axioms = propext, Classical.choice, Quot.sound; passes the site lint as
 `reductions/WrittenOnTheWallII.GraphConjecture40.conjecture40.R3.lean`). P1 itself stays CONJECTURED.
 

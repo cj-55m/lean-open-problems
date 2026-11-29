@@ -1,6 +1,6 @@
 # s200_KV_1 — Claim KV: two reductions for degree-2 vertices of a minimal counterexample (KV8, KV9)
 
-Author: swarm200 agent w40_KV_1 (2026-11-28). Work dir / scripts: `attempts/swarm200/w40_KV_1/`.
+Author: swarm200 agent w40_KV_1. Work dir / scripts: `attempts/swarm200/w40_KV_1/`.
 **Claim KV itself is NOT proved here (status unchanged: CONJECTURED, TESTED n <= 13). No proof of H1, H2 or Conjecture 40.**
 Labels per item. Notation of `peel_KV_endpoint_konig.md`: G bipartite, tau = n - f, T a MINIMUM FVS, F = G - T,
 (T,v)-forest = linear forest L with (L1) no edge inside T, (L2) deg_L(t) = 2 for t in T - v, (L3) deg_L(v) <= 1;

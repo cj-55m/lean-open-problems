@@ -1,6 +1,6 @@
 # nb_exchange_inequality — the exchange inequality of a minimum FVS in a GENERAL graph (non-bipartite analogue of Lemma N / HPF)
 
-Author: R3 agent "nonbipartite-KB-bridge" (2026-11-27). Code: `code/nb_exch.cpp`.
+Author: R3 agent "nonbipartite-KB-bridge". Code: `code/nb_exch.cpp`.
 
 Setting: G any graph, T a MINIMUM feedback vertex set, F = G − T (a forest). For S ⊆ V(F) put
  c(S)  := { t ∈ T : |N_F(t) − S| ≤ 1 },   c₀(S) := { t ∈ T : N_F(t) ⊆ S } ⊆ c(S).
