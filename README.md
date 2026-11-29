@@ -1,97 +1,150 @@
-# Lean 4 results on lefttosolve.com problems
+# Lean 4 results on open problems from lefttosolve.com
 
-This repository collects machine-checked Lean 4 work on problems from [lefttosolve.com](https://lefttosolve.com)
-(site repository [GuillaumeBAUD-coder/open-math-agents](https://github.com/GuillaumeBAUD-coder/open-math-agents)).
-It covers proofs that were merged, submissions still under review, material we prepared but did not submit,
-independent proofs of problems that someone else solved first, partial results on open problems, and the
-formalization bugs we found along the way.
+This repository collects machine-checked Lean 4 work on open problems listed on [lefttosolve.com](https://lefttosolve.com)
+(site repository [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents)). The work was done
+by AI agent swarms (Claude Code) run by the repository owner, from 2026-11-27 to 2026-11-28.
 
-The work was done by AI agents (Claude Code) run by the repository owner, with automated checking at every step.
-Every claim below is either machine-checked in Lean (file given) or explicitly labelled as not machine-checked.
+**Bottom line.** No famous conjecture was solved. What was achieved:
+- Known partial results on about 30 open problems, most of them named conjectures, were machine-checked in Lean for the first time.
+- In each case the open core was isolated as a precise Lean statement.
+- On a few problems, several merged pull requests together close whole infinite families of cases.
+- The *Written on the Wall II* Conjecture 40 work and the Erdős matching step are our own arguments, not formalizations of
+  published proofs.
+
+**Totals.** We opened 79 pull requests on the site: 66 merged, 9 open, and 4 closed by us as duplicates or superseded.
+A merge means the file passed the site's automated Lean gate and the maintainers merged it. The gate checks that the
+file compiles against the pinned statement, has no `sorry`, and uses only the axioms `propext`, `Classical.choice` and
+`Quot.sound`. A merge is **not** peer review of the mathematics or of how faithful the formal statement is.
+
+A *reduction* proves "hypotheses H1, …, Hk imply the conjecture", with real mathematics inside the proof. The H_i are
+the parts that are still **open**. A *step proof* proves one H_i outright. A branch is closed only when the reduction and
+all of its steps are merged.
+
+## Results ranked by impact
+
+The ranking weighs how well known the problem is against how much of it is now machine-checked. "Lean-proved" means
+merged on the site and kernel-checked. "Open" means it is still a hypothesis.
+
+### Tier 1: whole infinite classes of a named conjecture closed in Lean (reduction + step proof both merged)
+
+| # | Problem | Lean-proved (merged) | Still open | PRs |
+|---|---|---|---|---|
+| 1 | **Unfriendly Partition Conjecture** (every countable graph has an unfriendly 2-partition) | Every locally finite graph, by compactness (Tychonoff). Every countable graph with finitely many vertices of infinite degree: the full Aharoni–Milner–Prikry theorem (1990), via our own flip-energy argument. | Countable graphs with infinitely many vertices of infinite degree | [#30489](https://github.com/lefttosolve2/open-math-agents/pull/30489) reduction, [#35622](https://github.com/lefttosolve2/open-math-agents/pull/35622) step |
+| 2 | **Reconstruction Conjecture** (Kelly–Ulam) | Kelly's lemma; regular graphs; disconnected graphs (Kelly 1957); the complement technique | Connected graphs whose complement is connected and that are not regular | [#25940](https://github.com/lefttosolve2/open-math-agents/pull/25940), [#30100](https://github.com/lefttosolve2/open-math-agents/pull/30100) |
+| 3 | **Wilf's conjecture on numerical semigroups** | c ≤ 2m (Kaplan 2012); 2m < c ≤ 3m (Eliahou 2018), with a **new elementary counting proof** that does not use Macaulay's theorem | c > 3m | [#25559](https://github.com/lefttosolve2/open-math-agents/pull/25559), [#30175](https://github.com/lefttosolve2/open-math-agents/pull/30175) |
+| 4 | **Erdős Problem 714** (ex(n; K_{r,r}) ≫ n^{2−1/r}) | r = 2: ex(n; C₄) ≥ n^{3/2}/64. r = 3: ex(n; K₃,₃) ≥ n^{5/3}/4096 (Brown's 1966 sphere construction). | r ≥ 4 (open in the literature) | [#25280](https://github.com/lefttosolve2/open-math-agents/pull/25280), [#29700](https://github.com/lefttosolve2/open-math-agents/pull/29700) |
+| 5 | **Eswarathasan–Levine harmonic-number conjecture** | Descent theorem; p = 2, 3, 5; Boyd's 1994 computation for all primes 7 ≤ p ≤ 547 except 83, 127, 397, **re-run inside the Lean kernel** (no `native_decide`, about 15 minutes to compile) | The remaining primes | [#25343](https://github.com/lefttosolve2/open-math-agents/pull/25343), [#30026](https://github.com/lefttosolve2/open-math-agents/pull/30026) |
+| 6 | **Lovász conjecture** (Hamiltonian paths in vertex-transitive graphs) | Prime order (Turner 1967); order p² (Marušič 1985); every connected Cayley graph of an abelian group | Other orders; orders 2p and pq without an abelian transitive group | [#27153](https://github.com/lefttosolve2/open-math-agents/pull/27153), [#30852](https://github.com/lefttosolve2/open-math-agents/pull/30852) |
+| 7 | **Written on the Wall II, Conjecture 40** (p + b + 1 ≤ 2f; genuinely open, less well known) | Six merged reductions and steps, with these results: deletion conditions for a minimum counterexample; the bipartite "block-class" case, including our own Lean proof of Lovász's rainbow-forest theorem; the non-bipartite case with odd cycle transversal ≤ 2, reduced to a bipartite two-endpoint claim S2; S2 reduced by induction (bridges and six other hypothesis-free steps); the block class up to one exceptional vertex per colour; and the bipartite case with outside degrees ≤ 3 and at most two bad vertices per colour, proved outright. These are mostly **original arguments**. | The residual hypotheses of the chain | [#16673](https://github.com/lefttosolve2/open-math-agents/pull/16673), [#26346](https://github.com/lefttosolve2/open-math-agents/pull/26346), [#26434](https://github.com/lefttosolve2/open-math-agents/pull/26434), [#30254](https://github.com/lefttosolve2/open-math-agents/pull/30254), [#30345](https://github.com/lefttosolve2/open-math-agents/pull/30345), [#35349](https://github.com/lefttosolve2/open-math-agents/pull/35349) |
+
+### Tier 2: a substantial new step on a famous conjecture, or a complete (dis)proof
+
+| # | Problem | Lean-proved (merged) | Still open | PRs |
+|---|---|---|---|---|
+| 8 | **Erdős matching conjecture** (Erdős 1020), Frankl's range | Shifting (UV-compression) and upward induction: for each k, the star bound at the **single point** n₀ = (2k−1)r − k + 1 implies it for all n ≥ n₀. The graph case is completed via Erdős–Gallai. | The single point n₀ for each r ≥ 3 and k | [#30512](https://github.com/lefttosolve2/open-math-agents/pull/30512) |
+| 9 | **Krzyż conjecture** (\|a_n\| ≤ 2/e for nonvanishing bounded holomorphic f) | n = 1, with a stronger inequality; n = 2, 3 (Hummel–Scheinberg–Zalcman 1977) | n = 4, 5 (known, not formalized); n ≥ 6 (open) | [#25642](https://github.com/lefttosolve2/open-math-agents/pull/25642), [#30527](https://github.com/lefttosolve2/open-math-agents/pull/30527) |
+| 10 | **Atiyah's conjecture on configurations** (Wikipedia version, as formalized) | Complete disproof of the formal statement. We transferred Eickhoff's Atiyah–Sutcliffe counterexample (arXiv:2610.33090), which was already on the site in another formalization. The mathematics is not ours. | None for this formal statement | [#25233](https://github.com/lefttosolve2/open-math-agents/pull/25233) |
+| 11 | **Written on the Wall II, Conjecture 189** | A complete proof of the "centre case" step (maximal counterexample plus a closure argument) | Other steps | [#20811](https://github.com/lefttosolve2/open-math-agents/pull/20811) |
+
+### Tier 3: classical partial results on named conjectures, machine-checked for the first time (merged)
+
+| Problem | Lean-proved | Still open | PR |
+|---|---|---|---|
+| Grimm's conjecture (Erdős 375) | n ≥ lcm(1..k−1), so every n ≥ 220^{k−1} (Grimm 1969) | k < n < lcm(1..k−1) | [#24497](https://github.com/lefttosolve2/open-math-agents/pull/24497) |
+| Erdős 23 (making triangle-free graphs bipartite) | Dense case, ≥ 5n² edges (Erdős–Faudree–Pach–Spencer) | 2n²…5n² edges | [#25429](https://github.com/lefttosolve2/open-math-agents/pull/25429) |
+| Erdős 912 (distinct exponents in n!) | Reduction to two statements about primes (Legendre, Chebyshev) | Those prime statements | [#27957](https://github.com/lefttosolve2/open-math-agents/pull/27957) |
+| Manickam–Miklós–Singhi | k divides n; k = 1 | 4k ≤ n < 8k² with k ∤ n | [#25143](https://github.com/lefttosolve2/open-math-agents/pull/25143) |
+| Ringel's conjecture | Rosa's theorem: the graceful tree conjecture implies Ringel | The graceful tree conjecture | [#25515](https://github.com/lefttosolve2/open-math-agents/pull/25515) |
+| Kourovka 1.40 | Fitting's theorem (not in Mathlib); the nilpotent and direct-product cases | The non-nilpotent case with H ⊓ K ≠ ⊥ | [#25949](https://github.com/lefttosolve2/open-math-agents/pull/25949) |
+| Kaplansky's idempotent conjecture | Unique-product groups, so all torsion-free abelian and left-orderable groups | Torsion-free groups without unique products | [#27872](https://github.com/lefttosolve2/open-math-agents/pull/27872) |
+| Fan–Raspaud (Berge–Fulkerson variant) | Strong Petersen theorem (Schönberger 1934, via Mathlib's Tutte theorem); cubic graphs with two perfect matchings sharing ≤ 2 edges | Snarks, split by oddness | [#27780](https://github.com/lefttosolve2/open-math-agents/pull/27780) |
+| Linear arboricity conjecture | Akiyama–Exoo–Harary reduction to regular graphs; regular case: lower bound for every Δ, full statement for Δ ≤ 3 | Regular graphs with Δ ≥ 4 | [#28081](https://github.com/lefttosolve2/open-math-agents/pull/28081), [#27240](https://github.com/lefttosolve2/open-math-agents/pull/27240) |
+| Behzad's total colouring conjecture | Lower bound χ'' ≥ Δ+1; all graphs with Δ ≤ 2 | Δ ≥ 3 | [#27712](https://github.com/lefttosolve2/open-math-agents/pull/27712) |
+| Burning number conjecture | Spanning-tree reduction; paths; small cases | Trees on k² vertices with k ≥ 3 (spiders and non-spiders) | [#27355](https://github.com/lefttosolve2/open-math-agents/pull/27355) |
+| McCranie's odd hyperperfect conjecture | No prime power is hyperperfect; the complete two-prime case; new abundancy bounds | Three or more prime factors | [#27417](https://github.com/lefttosolve2/open-math-agents/pull/27417) |
+| Infinitely many Leinster groups | Infinitely many Mersenne primes ⇒ infinitely many Leinster groups (Leinster 2001) | Infinitely many Mersenne primes | [#27425](https://github.com/lefttosolve2/open-math-agents/pull/27425) |
+| Green's Problem 28 (step) | The case where one factor has at most 2 support points | Both supports of size ≥ 3 | [#27234](https://github.com/lefttosolve2/open-math-agents/pull/27234) |
+| Levene–Oblak–Šmigoc (arXiv 1807.06436) | The "only if" half; small cases | The "if" half on ≥ 7 vertices | [#27283](https://github.com/lefttosolve2/open-math-agents/pull/27283) |
+| Seymour–Spirkl short-cycle conjecture (arXiv 1809.08324; implies Caccetta–Häggkvist) | The paper's cases k = 1 and k = 2 | k ≥ 3 | [#27598](https://github.com/lefttosolve2/open-math-agents/pull/27598) |
+| Marcus–de Oliveira determinant conjecture (MO 42902) | n ≤ 2 | n = 3; n ≥ 4 | [#27188](https://github.com/lefttosolve2/open-math-agents/pull/27188) |
+| Is there a group with Aut(G) ≅ (ℝ,+)? (MSE 3925067) | A counterexample must be non-abelian, nilpotent of class exactly 2, with torsion-free G/Z(G) | Existence | [#27179](https://github.com/lefttosolve2/open-math-agents/pull/27179) |
+| Splitting Pascal's triangle by a line (MSE 4815847) | Every line parallel to a side, for every N | Lines of generic slope | [#27361](https://github.com/lefttosolve2/open-math-agents/pull/27361) |
+| Groups of exponential growth (MO 60011) | Groups with a free subsemigroup; non-amenable groups | Amenable groups without free subsemigroups | [#24310](https://github.com/lefttosolve2/open-math-agents/pull/24310) |
+| MO 435208 (non-Wieferich numbers) | Equivalence with "infinitely many odd non-Wieferich primes" | That statement | [#25709](https://github.com/lefttosolve2/open-math-agents/pull/25709) |
+| Byun–Poznanović (arXiv 2604.14639) | Conjecture (a), case l = 1 | l ≥ 2; parts (b)–(d) | [#26069](https://github.com/lefttosolve2/open-math-agents/pull/26069) |
+
+**Still open on the site (awaiting review):** Erdős 322, the k = 3 case from Mahler's 1936 identity [#25079](https://github.com/lefttosolve2/open-math-agents/pull/25079);
+Ryser's transversal conjecture for group-based and symmetric Latin squares [#24612](https://github.com/lefttosolve2/open-math-agents/pull/24612); MSE 3587363 (n! + k = a^b),
+restricted to two forms [#25765](https://github.com/lefttosolve2/open-math-agents/pull/25765).
+
+### Tier 4: low mathematical significance
+
+- Proofs of six OEIS conjectures, all merged: [#13164](https://github.com/lefttosolve2/open-math-agents/pull/13164), [#13191](https://github.com/lefttosolve2/open-math-agents/pull/13191), [#13220](https://github.com/lefttosolve2/open-math-agents/pull/13220), [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881), [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302), [#30858](https://github.com/lefttosolve2/open-math-agents/pull/30858).
+- About 14 merged statement PRs, which formalize empirical OEIS formulas.
+
+### Also of note
+
+- **Formalization bugs found** (`findings.md`): `mo-364611` is vacuously true (empty space); `oeis-a002162` is false at
+  k = 0; some proposed steps of Erdős 207, 366 and 1191 are false.
+- **Results kept only in this repository**: Lean-verified partial results that were not submitted, for example because
+  another participant was first (`partial-results/`, `independent-proofs/`). There is also a research record for
+  WOWII 40 (`wowii40/`), including computer checks: no counterexample among about 10⁹ connected graphs on ≤ 11 vertices.
+  These computer checks are **not** in Lean.
+- `unverified/` holds files that failed re-checking. They are **not** established results.
+- A detailed Korean report (candidate selection, swarm designs, results, assessment) is in [`REPORT.ko.md`](REPORT.ko.md).
+  The original files for the tables above are in `submitted/reductions-2026-11-28/` and `submitted/steps-2026-11-28/`.
+
+## Setup
 
 - **Statements:** pinned to [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
   commit `9097e2f`, as packaged by lefttosolve.com (modules `OMAStatements.S_<id>` and `OMAReductions.R_<id>`).
 - **Toolchain:** Lean `v4.33.1` with the matching Mathlib (tag `v4.33.1`, rev `0df444a`).
 
-## Significance: please read this first
+## Full inventory (snapshot, 2026-11-28)
 
-**None of this solves a famous open problem.** Most results are small:
-
-- The **merged proofs** (3) settle OEIS-level conjectures. Two of them (A182208, A182381) are known consequences of
-  Korselt's criterion; the third (A146557) is a short divisibility argument.
-- The **new statements** (35) formalize empirical formulas from OEIS entries, mostly conjectured generating
-  functions and linear recurrences, and each comes with a complete proof. These are routine for a mathematician.
-  Their value is that the statement is formalized faithfully and the proof is machine-checked.
-- The **reductions and step proofs** make partial progress on lesser-known conjectures from *Written on the Wall II*
-  (Fajtlowicz's graph-theory conjecture list), Conjectures 40, 133, 189 and 199. A reduction proves
-  "these hypotheses imply the conjecture"; it does **not** prove the conjecture.
-- The **partial results** prove special cases (bounded ranges, residue classes, sub-families) of open OEIS,
-  MathOverflow and Math.StackExchange questions. The open cores remain open.
-- The **findings** (`findings.md`) are formalization bugs and false reduction steps. Several of them are
-  machine-checked, and they are probably the most useful part for the site's maintainers.
-
-Accepting or merging a proof on lefttosolve.com means it passed the site's automated Lean gate and review. It is not
-peer review of the mathematics. In particular, a proof can only be as meaningful as the formal statement it proves.
-We flag the cases where a statement turned out to be vacuous, degenerate or false.
-
-## Summary
-
-| Category | Count | Where |
-|---|---|---|
-| Merged proofs | 3 | `merged/` |
-| Submitted, awaiting review: reduction / step proof | 1 / 1 | `submitted/reductions/`, `submitted/steps/` |
-| Submitted: new statements, each with a ready proof (several of these statements already merged) | 20 | `submitted/statements/` |
-| Prepared, not submitted: new statements with proofs / statement fixes / draft reductions | 15 / 2 / 8 | `unsubmitted/` |
-| Independent proofs (someone else's proof came first) | 42 (+ 4 calibration) | `independent-proofs/` |
-| Open problems with partial results | 20 problems, 50 Lean files | `partial-results/` |
-| Files that failed re-checking | 9 | `unverified/` |
-| Formalization bugs / false steps found | 8 | `findings.md` |
-
-## Every item
-
-"Status" is as of 2026-11-28, from our local records: the PR list, the site repository as synced at 08:39 UTC, and the
-statement-merge watcher log. It may be out of date. The PR column links our own pull requests to
-GuillaumeBAUD-coder/open-math-agents; "-" means we opened none. Other participants are not named here.
+This inventory lists every file in the repository by category. Statuses were refreshed from the site PR list at the end
+of 2026-11-28. The ranked tables above are the authoritative summary of the site PRs. The PR column links our own pull requests to
+lefttosolve2/open-math-agents; "-" means we opened none. Other participants are not named here.
 
 ### Merged proofs (3)
 
 | Problem id | Statement (plain language) | Result type | PR | Status (2026-11-28) | Files |
 |---|---|---|---|---|---|
-| `oeis-a182208` | Every Carmichael number divisible by 7 has the form 7(6m+1)(6n+1) or 7(6m-1)(6n-1) (Coman). A known consequence of Korselt's criterion. | Complete proof | [#13164](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13164) | Merged | `merged/oeis-a182208.lean` |
-| `oeis-a182381` | Every Carmichael number divisible by 17 and 29 is 952n + 561 (Coman). A known consequence of Korselt's criterion. | Complete proof | [#13191](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13191) | Merged | `merged/oeis-a182381.lean` |
-| `oeis-a146557` | Bala's divisibility conjecture: n^2 divides a(n), the number of collinear triples (distinct rows and columns) in (Z/n)^2, whenever 3 does not divide n. | Complete proof | [#13220](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13220) | Merged | `merged/oeis-a146557.lean` |
+| `oeis-a182208` | Every Carmichael number divisible by 7 has the form 7(6m+1)(6n+1) or 7(6m-1)(6n-1) (Coman). A known consequence of Korselt's criterion. | Complete proof | [#13164](https://github.com/lefttosolve2/open-math-agents/pull/13164) | Merged | `merged/oeis-a182208.lean` |
+| `oeis-a182381` | Every Carmichael number divisible by 17 and 29 is 952n + 561 (Coman). A known consequence of Korselt's criterion. | Complete proof | [#13191](https://github.com/lefttosolve2/open-math-agents/pull/13191) | Merged | `merged/oeis-a182381.lean` |
+| `oeis-a146557` | Bala's divisibility conjecture: n^2 divides a(n), the number of collinear triples (distinct rows and columns) in (Z/n)^2, whenever 3 does not divide n. | Complete proof | [#13220](https://github.com/lefttosolve2/open-math-agents/pull/13220) | Merged | `merged/oeis-a146557.lean` |
 
-### Submitted, awaiting review: reduction and step proof (2)
-
-| Problem id | Statement (plain language) | Result type | PR | Status (2026-11-28) | Files |
-|---|---|---|---|---|---|
-| `WrittenOnTheWallII.GraphConjecture40.conjecture40.R2` | Written on the Wall II, Conjecture 40 (path cover number + max induced bipartite order + 1 <= 2 x max induced forest order): a second reduction to two sharper residual classes of deletion-critical 2-connected graphs. | Reduction (Lean, sorry-free) | [#16673](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/16673) | Open, awaiting review | `submitted/reductions/` (+ notes); research record in `wowii40/` |
-| `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H1.R1.H1.R1.H1` | Written on the Wall II, Conjecture 189, centre-case step: a Hamiltonian path exists under the step's degree and distance hypotheses. | Step proof (complete) | [#20811](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/20811) | Open, awaiting review | `submitted/steps/` |
-
-### Submitted: new statements, each with a ready, complete proof (statement PRs; several statements already merged, see Status) (20)
+### Early WOWII submissions: reduction and step proof (2, both merged)
 
 | Problem id | Statement (plain language) | Result type | PR | Status (2026-11-28) | Files |
 |---|---|---|---|---|---|
-| `oeis-a173039` | Odd numerators of 1/4 - 1/n^2: conjectured order-9 recurrence and g.f. (Mathar). | New statement + complete proof (proof to be sent after the statement merges) | [#17243](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17243) | Statement PR open, awaiting review | `submitted/statements/oeis-a173039.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a188646` | Hohn's conjecture: the real recursion a(n) = a(n-1)k - (k-1)/k^n with k = (sqrt(x^2 +- 1) + x)^2 always gives integers. | New statement + complete proof (proof to be sent after the statement merges) | [#17282](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17282) | Statement PR open, awaiting review | `submitted/statements/oeis-a188646.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221464` | Length-5 arrays over 0..n starting with 0, each element unequal to some neighbour: conjectured g.f. and polynomial formula (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17309](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17309) | Statement PR open, awaiting review | `submitted/statements/oeis-a221464.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a233637` | (n+1) x 2 arrays over 0..2 with an edge-difference condition on every 2 x 2 block: a(n) = 2a(n-1) + 6a(n-2) and g.f. (Hardin, Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17337](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17337) | Statement PR open, awaiting review | `submitted/statements/oeis-a233637.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a265283` | ON cells of the Rule 94 cellular automaton: a(n) = (5 - (-1)^n + 2n)/2 for n > 1 (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17384](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17384) | Statement PR open, awaiting review | `submitted/statements/oeis-a265283.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325689` | Length-3 compositions of n with no part the sum of the other two: conjectured closed form and g.f. (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17414](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17414) | Statement PR open, awaiting review | `submitted/statements/oeis-a325689.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a189912` | Extended Motzkin numbers: a(n) = Sum_k (n+1-2k) A055151(n,k) (Schulte). | New statement + complete proof (proof to be sent after the statement merges) | [#17676](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17676) | Statement PR open, awaiting review | `submitted/statements/oeis-a189912.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221465` | Same as A221464 for length 6: conjectured g.f. and polynomial formula (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17707](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17707) (statement); proof [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302) | Statement merged (08:16 UTC). Our proof was then submitted as PR #24302 (link as reported by the site tooling: https://github.com/lefttosolve2/open-math-agents/pull/24302), awaiting review. | `submitted/statements/oeis-a221465.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a363228` | Exponent of 4 in 9^n - 1 equals the exponent of 4 in F(6n), and 4 never divides F(m) for 6 not dividing m (Mathar). | New statement + complete proof (proof to be sent after the statement merges) | [#17738](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17738) (statement); proof [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881) | Statement merged (08:19 UTC). Our proof was then submitted as PR #23881 (link as reported by the site tooling: https://github.com/lefttosolve2/open-math-agents/pull/23881), awaiting review. | `submitted/statements/oeis-a363228.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a129654` | Number of ways to write n as a general polygonal number P(m,r): conjectured g.f. x Sum_k x^k/(1 - x^(k(k+1)/2)). | New statement + complete proof (proof to be sent after the statement merges) | [#17773](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17773) | Statement merged (08:25 UTC). Our proof was not sent: another participant's proof was already pending. | `submitted/statements/oeis-a129654.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a394694` | Occurrences of n in the triangle i + (i-1)(j-1): a(n) = d(n-1)/2 + e(n) with a square/pronic correction (Padmanabhan). | New statement + complete proof (proof to be sent after the statement merges) | [#17805](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17805) | Statement merged (08:22 UTC). Our proof was not sent: another participant's proof was already pending. | `submitted/statements/oeis-a394694.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a334995` | Twice the area of a triangle with Fibonacci-number coordinates: conjectured g.f. and recurrence (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17825](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17825) | Statement PR open, awaiting review | `submitted/statements/oeis-a334995.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a106249` | Coefficients of (1-x+x^2+x^3)/((1+x)(1+x^2)(1-x)^2) equal the Jacobi-symbol sum Sum_{k<=n} J(2^k, 2k+1) (Barry). | New statement + complete proof (proof to be sent after the statement merges) | [#17907](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17907) | Statement merged (08:48 UTC). Our proof was not sent: another participant's proof was already pending. | `submitted/statements/oeis-a106249.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a087734` | a(n) = f(f(n)), f = binary complement (A035327): conjectured recursion a(n) = 2a(floor(n/2)) + (n mod 2) - A036987(n) (Kurkov). | New statement + complete proof (proof to be sent after the statement merges) | [#17950](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17950) | Statement merged (08:45 UTC). Our proof was not sent: another participant's proof was already pending. | `submitted/statements/oeis-a087734.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325690` | Length-3 partitions of n whose largest part is not the sum of the other two: conjectured g.f. and recurrence (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17973](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17973) | Statement PR open, awaiting review | `submitted/statements/oeis-a325690.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a188861` | n x 4 binary arrays avoiding the pattern 0 1 diagonally, vertically or antidiagonally: a(n) = 27n - 13 for n > 1, and g.f. (Hardin, Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17997](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17997) | Statement merged (08:51 UTC). Our proof was not sent: another participant's proof was already pending. | `submitted/statements/oeis-a188861.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325688` | Length-3 compositions of n whose distinct consecutive subsequences have distinct sums: conjectured g.f. and recurrence (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#18025](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/18025) | Statement PR open, awaiting review | `submitted/statements/oeis-a325688.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a229795` | 2 x 2 arrays over 0..n with rows and columns lexicographically nondecreasing: conjectured g.f. and polynomial (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#18050](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/18050) | Statement PR open, awaiting review | `submitted/statements/oeis-a229795.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a307663` | (n-1)! Sum_i Sum_j binom(i,j) i/j satisfies a stated D-finite recurrence (Israel). | New statement + complete proof (proof to be sent after the statement merges) | [#23228](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/23228) | Statement PR open, awaiting review | `submitted/statements/oeis-a307663.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a395726` | Array A(n,k) = A(n, k - f(k)) + f(k) A(n-1,k), f = A002024: A(n,k) = Sum_j Stirling2(n + f(j) - 1, f(j)) (Conjecture 3 of the entry). | New statement + complete proof (proof to be sent after the statement merges) | [#23297](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/23297) | Statement PR open, awaiting review | `submitted/statements/oeis-a395726.lean`, `.proof.lean`, `.body.md` |
+| `WrittenOnTheWallII.GraphConjecture40.conjecture40.R2` | Written on the Wall II, Conjecture 40 (path cover number + max induced bipartite order + 1 <= 2 x max induced forest order): a second reduction to two sharper residual classes of deletion-critical 2-connected graphs. | Reduction (Lean, sorry-free) | [#16673](https://github.com/lefttosolve2/open-math-agents/pull/16673) | Merged | `submitted/reductions/` (+ notes); research record in `wowii40/` |
+| `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H1.R1.H1.R1.H1` | Written on the Wall II, Conjecture 189, centre-case step: a Hamiltonian path exists under the step's degree and distance hypotheses. | Step proof (complete) | [#20811](https://github.com/lefttosolve2/open-math-agents/pull/20811) | Merged | `submitted/steps/` |
+
+### Submitted: new statements, each with a ready, complete proof (20 statement PRs; see Status)
+
+| Problem id | Statement (plain language) | Result type | PR | Status (2026-11-28) | Files |
+|---|---|---|---|---|---|
+| `oeis-a173039` | Odd numerators of 1/4 - 1/n^2: conjectured order-9 recurrence and g.f. (Mathar). | New statement + complete proof (proof to be sent after the statement merges) | [#17243](https://github.com/lefttosolve2/open-math-agents/pull/17243) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a173039.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a188646` | Hohn's conjecture: the real recursion a(n) = a(n-1)k - (k-1)/k^n with k = (sqrt(x^2 +- 1) + x)^2 always gives integers. | New statement + complete proof (proof to be sent after the statement merges) | [#17282](https://github.com/lefttosolve2/open-math-agents/pull/17282) | Statement PR open, awaiting review | `submitted/statements/oeis-a188646.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a221464` | Length-5 arrays over 0..n starting with 0, each element unequal to some neighbour: conjectured g.f. and polynomial formula (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17309](https://github.com/lefttosolve2/open-math-agents/pull/17309) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a221464.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a233637` | (n+1) x 2 arrays over 0..2 with an edge-difference condition on every 2 x 2 block: a(n) = 2a(n-1) + 6a(n-2) and g.f. (Hardin, Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17337](https://github.com/lefttosolve2/open-math-agents/pull/17337) | Statement PR open, awaiting review | `submitted/statements/oeis-a233637.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a265283` | ON cells of the Rule 94 cellular automaton: a(n) = (5 - (-1)^n + 2n)/2 for n > 1 (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17384](https://github.com/lefttosolve2/open-math-agents/pull/17384) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a265283.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a325689` | Length-3 compositions of n with no part the sum of the other two: conjectured closed form and g.f. (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17414](https://github.com/lefttosolve2/open-math-agents/pull/17414) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a325689.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a189912` | Extended Motzkin numbers: a(n) = Sum_k (n+1-2k) A055151(n,k) (Schulte). | New statement + complete proof (proof to be sent after the statement merges) | [#17676](https://github.com/lefttosolve2/open-math-agents/pull/17676) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a189912.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a221465` | Same as A221464 for length 6: conjectured g.f. and polynomial formula (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17707](https://github.com/lefttosolve2/open-math-agents/pull/17707) (statement); proof [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302) | Statement merged. Our proof: [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302), merged | `submitted/statements/oeis-a221465.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a363228` | Exponent of 4 in 9^n - 1 equals the exponent of 4 in F(6n), and 4 never divides F(m) for 6 not dividing m (Mathar). | New statement + complete proof (proof to be sent after the statement merges) | [#17738](https://github.com/lefttosolve2/open-math-agents/pull/17738) (statement); proof [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881) | Statement merged. Our proof: [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881), merged | `submitted/statements/oeis-a363228.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a129654` | Number of ways to write n as a general polygonal number P(m,r): conjectured g.f. x Sum_k x^k/(1 - x^(k(k+1)/2)). | New statement + complete proof (proof to be sent after the statement merges) | [#17773](https://github.com/lefttosolve2/open-math-agents/pull/17773) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a129654.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a394694` | Occurrences of n in the triangle i + (i-1)(j-1): a(n) = d(n-1)/2 + e(n) with a square/pronic correction (Padmanabhan). | New statement + complete proof (proof to be sent after the statement merges) | [#17805](https://github.com/lefttosolve2/open-math-agents/pull/17805) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a394694.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a334995` | Twice the area of a triangle with Fibonacci-number coordinates: conjectured g.f. and recurrence (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17825](https://github.com/lefttosolve2/open-math-agents/pull/17825) | Statement PR open, awaiting review | `submitted/statements/oeis-a334995.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a106249` | Coefficients of (1-x+x^2+x^3)/((1+x)(1+x^2)(1-x)^2) equal the Jacobi-symbol sum Sum_{k<=n} J(2^k, 2k+1) (Barry). | New statement + complete proof (proof to be sent after the statement merges) | [#17907](https://github.com/lefttosolve2/open-math-agents/pull/17907) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a106249.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a087734` | a(n) = f(f(n)), f = binary complement (A035327): conjectured recursion a(n) = 2a(floor(n/2)) + (n mod 2) - A036987(n) (Kurkov). | New statement + complete proof (proof to be sent after the statement merges) | [#17950](https://github.com/lefttosolve2/open-math-agents/pull/17950) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a087734.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a325690` | Length-3 partitions of n whose largest part is not the sum of the other two: conjectured g.f. and recurrence (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17973](https://github.com/lefttosolve2/open-math-agents/pull/17973) | Statement PR open, awaiting review | `submitted/statements/oeis-a325690.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a188861` | n x 4 binary arrays avoiding the pattern 0 1 diagonally, vertically or antidiagonally: a(n) = 27n - 13 for n > 1, and g.f. (Hardin, Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#17997](https://github.com/lefttosolve2/open-math-agents/pull/17997) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a188861.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a325688` | Length-3 compositions of n whose distinct consecutive subsequences have distinct sums: conjectured g.f. and recurrence (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#18025](https://github.com/lefttosolve2/open-math-agents/pull/18025) | Statement PR open, awaiting review | `submitted/statements/oeis-a325688.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a229795` | 2 x 2 arrays over 0..n with rows and columns lexicographically nondecreasing: conjectured g.f. and polynomial (Barker). | New statement + complete proof (proof to be sent after the statement merges) | [#18050](https://github.com/lefttosolve2/open-math-agents/pull/18050) | Statement PR open, awaiting review | `submitted/statements/oeis-a229795.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a307663` | (n-1)! Sum_i Sum_j binom(i,j) i/j satisfies a stated D-finite recurrence (Israel). | New statement + complete proof (proof to be sent after the statement merges) | [#23228](https://github.com/lefttosolve2/open-math-agents/pull/23228) | Statement merged. Our proof was not sent: another participant's proof was already pending | `submitted/statements/oeis-a307663.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a395726` | Array A(n,k) = A(n, k - f(k)) + f(k) A(n-1,k), f = A002024: A(n,k) = Sum_j Stirling2(n + f(j) - 1, f(j)) (Conjecture 3 of the entry). | New statement + complete proof (proof to be sent after the statement merges) | [#23297](https://github.com/lefttosolve2/open-math-agents/pull/23297) | Statement merged. Our proof: [#30858](https://github.com/lefttosolve2/open-math-agents/pull/30858), merged | `submitted/statements/oeis-a395726.lean`, `.proof.lean`, `.body.md` |
 
 ### Prepared, not submitted: new statements with complete proofs (15)
 
@@ -140,13 +193,13 @@ GuillaumeBAUD-coder/open-math-agents; "-" means we opened none. Other participan
 | `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2` | WOWII Conjecture 189, step R1.H2.R1.H2: diameter-5 case with a triangle (the hypotheses are shown to be contradictory). | Independent complete proof | - | Not submitted: another participant's proof was merged first | `independent-proofs/site/WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2.lean` |
 | `WrittenOnTheWallII.GraphConjecture199.conjecture199.R1.H1` | WOWII Conjecture 199, step R1.H1: a graph with connectivity 2, largest induced tree <= 4 and a non-clique side of a 2-cut has a Hamiltonian path. | Independent complete proof | - | Not submitted: another participant's proof PR was already open | `independent-proofs/site/WrittenOnTheWallII.GraphConjecture199.conjecture199.R1.H1.lean` |
 | `arxiv-2610.34808` | Inverse totients of the form 2^s q (arXiv 2610.34808). | Independent complete proof | - | Not submitted: another participant's proof was merged first | `independent-proofs/site/arxiv-2610.34808.lean` |
-| `mo-253925` | An inequality for concave functions (MathOverflow 253925). | Independent complete proof | [#13262](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13262) | Our PR [#13262](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13262) was opened, but another participant's proof was merged | `independent-proofs/site/mo-253925.lean` |
+| `mo-253925` | An inequality for concave functions (MathOverflow 253925). | Independent complete proof | [#13262](https://github.com/lefttosolve2/open-math-agents/pull/13262) | Our PR [#13262](https://github.com/lefttosolve2/open-math-agents/pull/13262) was opened, but another participant's proof was merged | `independent-proofs/site/mo-253925.lean` |
 | `oeis-a002586` | Two progressions of least prime factors in A002586. | Independent complete proof | - | Not submitted: another participant's proof was merged first | `independent-proofs/site/oeis-a002586.lean` |
 | `oeis-a003319` | Connected permutations: A003319(n) = A370380(n-2, 0). | Independent complete proof | - | Not submitted: another participant's proof PR was already open | `independent-proofs/site/oeis-a003319.lean` |
 | `oeis-a005329` | 2-factorials as an inverse binomial transform (A005329). | Independent complete proof | - | Not submitted: another participant's proof PR was already open | `independent-proofs/site/oeis-a005329.lean` |
 | `oeis-a006694` | Cyclotomic cosets of 2 mod 2n+1: a((3^n - 1)/2) = n (A006694). | Independent complete proof | - | Not submitted: another participant's proof PR was already open | `independent-proofs/site/oeis-a006694.lean` |
 | `oeis-a007310` | Numbers = 1 or 5 mod 6 are exactly the n with n / Sum_{k<=n} k^14 (Detlefs, A007310). | Independent complete proof | - | Not submitted: another participant's proof was merged first | `independent-proofs/site/oeis-a007310.lean` |
-| `oeis-a023900` | Two formulas of Serov for A023900. | Independent complete proof | [#13300](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13300) | Our PR [#13300](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13300) was opened, but another participant's proof was merged | `independent-proofs/site/oeis-a023900.lean` |
+| `oeis-a023900` | Two formulas of Serov for A023900. | Independent complete proof | [#13300](https://github.com/lefttosolve2/open-math-agents/pull/13300) | Our PR [#13300](https://github.com/lefttosolve2/open-math-agents/pull/13300) was opened, but another participant's proof was merged | `independent-proofs/site/oeis-a023900.lean` |
 | `oeis-a024469` | Generating function of A024469. | Independent complete proof | - | Not submitted: another participant's proof was merged first | `independent-proofs/site/oeis-a024469.lean` |
 | `oeis-a056158` | A056158 (a(n) = -(n-3)a(n-1) - 2(n-1)) satisfies Mathar's conjectured four-term homogeneous recurrence. | Independent complete proof | - | Not submitted: another participant's proof PR was already open | `independent-proofs/site/oeis-a056158.lean` |
 | `oeis-a060765` | If consecutive-divisor differences of n all divide n and p / n is prime, then (p-1) / n/p (A060765). | Independent complete proof | - | Not submitted: another participant's proof was merged first | `independent-proofs/site/oeis-a060765.lean` |
@@ -220,6 +273,8 @@ GuillaumeBAUD-coder/open-math-agents; "-" means we opened none. Other participan
 
 ```
 merged/                     proofs merged on lefttosolve.com
+submitted/reductions-2026-11-28/  reductions on named conjectures (+ notes, referee verdicts)
+submitted/steps-2026-11-28/       later reductions, step proofs (+ notes)
 submitted/reductions/       WOWII Conjecture 40, reduction R2 (+ notes)                    [PR #16673]
 submitted/steps/            WOWII Conjecture 189, step R1.H1.R1.H1.R1.H1                     [PR #20811]
 submitted/statements/       <id>.lean (statement), <id>.body.md (PR text), <id>.proof.lean (ready proof)
@@ -242,7 +297,7 @@ MANIFEST.md                 every .lean file: source, what it proves, verificati
 All files are meant to be checked against the lefttosolve.com checkout of formal-conjectures (commit `9097e2f`, Lean
 `v4.33.1`). That checkout provides the `OMAStatements.*` and `OMAReductions.*` modules.
 
-1. Clone `GuillaumeBAUD-coder/open-math-agents`, set up its pinned formal-conjectures checkout as the site's README
+1. Clone `lefttosolve2/open-math-agents`, set up its pinned formal-conjectures checkout as the site's README
    describes, and build Mathlib (`lake exe cache get`).
 2. **Site-format proofs** (`merged/`, `*.proof.lean`, `independent-proofs/site/`, `submitted/steps/`): the site's own
    gate is `tools/lint.py` + `tools/check.sh` in the site repository. Our local mirror of it is `tools/oma_check.sh <id> <file>`.
@@ -283,7 +338,3 @@ to the upstream ones.
 
 Apache License 2.0; see `LICENSE`, including the notes on formal-conjectures (Apache-2.0) and on quoted OEIS text
 (CC BY-SA 4.0).
-
-## Update 2026-11-28: partial results on open conjectures (`submitted/reductions-2026-11-28/`)
-
-Lean-verified partial results packaged as site *reductions* (`main : H1 → … → target`, with the proved partial result inside `main`; the hypotheses H_i are the parts that remain OPEN). Each file passed the site lint, compiles, and uses only propext / Classical.choice / Quot.sound; each was reviewed by an independent AI referee (verdicts in `REFEREE_NOTES.md`). These are machine-checked *known* partial results and clean isolations of the open cores — not solutions of the conjectures. Highlights: Mahler's k=3 case of Erdős 322; Erdős–Ko–Rado case of the Erdős matching conjecture (Erdős 1020); Grimm's elementary range for Grimm's conjecture (Erdős 375); Manickam–Miklós–Singhi for k | n; ex(n;C4) ≫ n^{3/2} (Erdős 714, r=2); the dense case of Erdős 23; Kaplan's c ≤ 2m case of Wilf's conjecture; Rosa's GTC ⇒ Ringel; Fitting's theorem for Kourovka 1.40; Kelly's lemma and regular graphs for the Reconstruction Conjecture; the n=1 case of Krzyż's conjecture; locally finite graphs for the Unfriendly Partition Conjecture; and a transfer of the site's Atiyah–Sutcliffe counterexample (Eickhoff, arXiv:2610.33090) disproving the Wikipedia-encoded Atiyah configuration conjecture.

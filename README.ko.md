@@ -1,95 +1,145 @@
-# lefttosolve.com 문제에 대한 Lean 4 결과
+# lefttosolve.com 미해결 문제에 대한 Lean 4 결과
 
-이 저장소는 [lefttosolve.com](https://lefttosolve.com)
-(사이트 저장소 [GuillaumeBAUD-coder/open-math-agents](https://github.com/GuillaumeBAUD-coder/open-math-agents))의
-문제들에 대해 기계 검증된 Lean 4 작업을 모은 것입니다. 병합된 증명, 심사 중인 제출물, 준비했지만 제출하지 않은
-자료, 다른 참가자가 먼저 해결한 문제에 대한 독립 증명, 미해결 문제에 대한 부분 결과, 그리고 그 과정에서 발견한
-형식화 오류가 들어 있습니다.
+이 저장소는 [lefttosolve.com](https://lefttosolve.com)(사이트 저장소 [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents))에 올라온 미해결 문제를 대상으로 한 작업을 모은 곳입니다. 결과는 모두 Lean 4로 기계 검증했습니다. 저장소 소유자가 운용한 AI 에이전트 스웜(Claude Code)이 2026-11-27부터 28까지 작업했습니다.
 
-작업은 저장소 소유자가 운용한 AI 에이전트(Claude Code)가 수행했으며, 모든 단계에서 자동 검사를 거쳤습니다.
-아래의 모든 주장은 Lean으로 기계 검증되었거나(파일 명시), 기계 검증되지 않았다고 분명히 표시되어 있습니다.
+**한 줄 결론.** 유명한 추측을 푼 것은 없습니다. 이룬 것은 다음과 같습니다.
+- 이름 있는 추측을 중심으로 미해결 문제 약 30개의 **알려진 부분 결과를 처음으로 Lean으로 기계 검증**했습니다.
+- 각 문제의 열린 핵심을 정확한 Lean 명제로 분리했습니다.
+- 몇몇 문제에서는 병합된 PR 여러 개가 모여 **무한한 경우의 부류 전체를 닫았습니다.**
+- *Written on the Wall II* 추측 40과 에르되시 매칭 단계는 출판된 증명을 옮긴 것이 아니라 우리 자신의 논증입니다.
 
-- **명제:** [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
-  커밋 `9097e2f`에 고정되어 있으며, lefttosolve.com이 패키징한 형태(`OMAStatements.S_<id>`, `OMAReductions.R_<id>` 모듈)를 사용합니다.
-- **도구:** Lean `v4.33.1`과 대응하는 Mathlib(태그 `v4.33.1`, rev `0df444a`).
+**합계.** 사이트에 PR 79개를 올렸습니다. 병합 66개, 열림 9개, 닫힘 4개입니다. 닫힌 것은 중복이 되었거나 새 번호로 다시 내서 직접 닫은 것입니다.
 
-## 의의: 먼저 읽어 주세요
+병합은 사이트의 자동 Lean 검사를 통과하고 관리자가 받아들였다는 뜻입니다. 검사 항목은 고정된 명제에 대해 컴파일되는지, `sorry`가 없는지, 공리를 `propext`, `Classical.choice`, `Quot.sound`만 쓰는지입니다. 수학이나 형식화의 충실도에 대한 동료 심사는 **아닙니다**.
 
-**이 저장소의 어떤 결과도 유명한 미해결 문제를 풀지 않았습니다.** 대부분의 결과는 작습니다.
+용어도 정리해 둡니다.
+- **환원**은 "가정 H1…Hk ⇒ 추측"을 증명하고, 증명 안에 실제 수학이 들어 있습니다. 가정 H_i는 여전히 **열린** 부분입니다.
+- **단계 증명**은 H_i 하나를 완전히 증명한 것입니다.
+- 환원과 그 단계 증명이 모두 병합되어야 한 갈래가 완전히 닫힙니다.
 
-- **병합된 증명**(3개)은 OEIS 수준의 추측을 해결합니다. 그중 둘(A182208, A182381)은 Korselt 판정법에서 바로 따라
-  나오는 이미 알려진 사실이고, 나머지 하나(A146557)는 짧은 나눗셈 논증입니다.
-- **새 명제**(35개)는 OEIS 항목의 경험적 공식(주로 추측된 생성함수와 선형 점화식)을 형식화한 것이며, 각각 완전한
-  증명이 함께 있습니다. 수학자에게는 일상적인 수준이고, 가치는 명제를 충실하게 형식화하고 증명을 기계 검증했다는 데 있습니다.
-- **환원(reduction)과 단계 증명**은 *Written on the Wall II*(Fajtlowicz의 그래프 이론 추측 목록)의 덜 알려진 추측 40, 133,
-  189, 199에 대한 부분 진전입니다. 환원은 "이 가설들이 추측을 함의한다"를 증명할 뿐, 추측 자체를 증명하지 **않습니다**.
-- **부분 결과**는 OEIS, MathOverflow, Math.StackExchange의 미해결 질문에 대해 특수한 경우(유한 범위, 잉여류, 부분 족)를
-  증명합니다. 핵심은 여전히 미해결입니다.
-- **발견 사항**(`findings.md`)은 형식화 오류와 거짓인 환원 단계입니다. 그중 여러 건은 기계 검증되었으며, 사이트
-  관리자에게는 아마 가장 유용한 부분일 것입니다.
+## 임팩트 순 주요 결과
 
-lefttosolve.com에서 증명이 승인·병합되었다는 것은 사이트의 자동 Lean 검사와 리뷰를 통과했다는 뜻이며, 수학에 대한
-동료 심사를 뜻하지 않습니다. 특히 증명의 의미는 그것이 증명하는 형식 명제의 의미를 넘지 못합니다. 명제가 공허하게
-참이거나 퇴화되었거나 거짓으로 드러난 경우는 따로 표시했습니다.
+순위는 문제가 얼마나 유명한지와, 그중 얼마만큼이 Lean으로 확정되었는지를 함께 고려했습니다. 표에서 "Lean 확정"은 사이트에 병합되어 커널 검증을 거친 부분이고, "남은 부분"은 아직 가정으로 남은 부분입니다.
 
-## 요약
+### 1등급: 이름 있는 추측의 무한한 부류 전체를 Lean으로 닫음 (환원과 단계 증명 모두 병합)
 
-| 분류 | 개수 | 위치 |
-|---|---|---|
-| 병합된 증명 | 3 | `merged/` |
-| 제출, 심사 대기: 환원 / 단계 증명 | 1 / 1 | `submitted/reductions/`, `submitted/steps/` |
-| 제출: 새 명제(각각 증명 준비 완료, 그중 일부 명제는 이미 병합됨) | 20 | `submitted/statements/` |
-| 준비만 하고 미제출: 증명이 있는 새 명제 / 명제 수정 / 환원 초안 | 15 / 2 / 8 | `unsubmitted/` |
-| 독립 증명(다른 사람의 증명이 먼저) | 42 (+ 보정용 4) | `independent-proofs/` |
-| 부분 결과가 있는 미해결 문제 | 문제 20개, Lean 파일 50개 | `partial-results/` |
-| 재검사에 실패한 파일 | 9 | `unverified/` |
-| 발견한 형식화 오류 / 거짓 단계 | 8 | `findings.md` |
+| # | 문제 | Lean 확정 (병합) | 남은 부분 | PR |
+|---|---|---|---|---|
+| 1 | **비우호 분할 추측** (모든 가산 그래프는 비우호 2분할을 가진다) | 모든 국소 유한 그래프(티호노프 콤팩트성). 무한 차수 정점이 유한 개인 모든 가산 그래프: **Aharoni–Milner–Prikry 정리(1990) 전체**를 우리 자신의 "뒤집기 에너지" 논증으로 증명 | 무한 차수 정점이 무한히 많은 가산 그래프 | [#30489](https://github.com/lefttosolve2/open-math-agents/pull/30489) 환원, [#35622](https://github.com/lefttosolve2/open-math-agents/pull/35622) 단계 |
+| 2 | **재구성 추측** (Kelly–Ulam) | Kelly 보조정리, 정규 그래프, 비연결 그래프(Kelly 1957), 여그래프 기법 | 그래프와 여그래프가 모두 연결이고 정규가 아닌 경우 | [#25940](https://github.com/lefttosolve2/open-math-agents/pull/25940), [#30100](https://github.com/lefttosolve2/open-math-agents/pull/30100) |
+| 3 | **Wilf 수치 반군 추측** | c ≤ 2m (Kaplan 2012). 2m < c ≤ 3m (Eliahou 2018)은 Macaulay 정리를 쓰지 않는 **새로운 초등적 세기 증명**으로 증명 | c > 3m | [#25559](https://github.com/lefttosolve2/open-math-agents/pull/25559), [#30175](https://github.com/lefttosolve2/open-math-agents/pull/30175) |
+| 4 | **에르되시 문제 714** (ex(n; K_{r,r}) ≫ n^{2−1/r}) | r = 2: ex(n;C₄) ≥ n^{3/2}/64. r = 3: ex(n;K₃,₃) ≥ n^{5/3}/4096 (Brown 1966의 구면 구성) | r ≥ 4 (문헌에서도 미해결) | [#25280](https://github.com/lefttosolve2/open-math-agents/pull/25280), [#29700](https://github.com/lefttosolve2/open-math-agents/pull/29700) |
+| 5 | **Eswarathasan–Levine 조화수 추측** | 하강 정리, p = 2, 3, 5. 83, 127, 397을 뺀 7 ≤ p ≤ 547의 모든 소수에 대한 Boyd(1994)의 계산을 **Lean 커널 안에서 다시 실행** (`native_decide` 없이, 컴파일 약 15분) | 나머지 소수 | [#25343](https://github.com/lefttosolve2/open-math-agents/pull/25343), [#30026](https://github.com/lefttosolve2/open-math-agents/pull/30026) |
+| 6 | **Lovász 추측** (정점 추이 그래프의 해밀턴 경로) | 소수 위수(Turner 1967), 위수 p²(Marušič 1985), 아벨 군의 모든 연결 케일리 그래프 | 그 밖의 위수. 아벨 추이군이 없는 2p, pq 위수 | [#27153](https://github.com/lefttosolve2/open-math-agents/pull/27153), [#30852](https://github.com/lefttosolve2/open-math-agents/pull/30852) |
+| 7 | **Written on the Wall II 추측 40** (p + b + 1 ≤ 2f. 덜 유명하지만 실제로 열린 추측) | 환원과 단계 PR 6개가 병합됨. 증명한 내용은 아래와 같음<br>- 최소 반례가 만족해야 하는 삭제 조건<br>- 이분 그래프의 "블록 부류" 경우 (Lovász 무지개 숲 정리를 직접 증명한 것 포함)<br>- 홀수 사이클 횡단 ≤ 2인 비이분 경우를 이분형 두 끝점 주장 S2로 환원<br>- S2를 귀납으로 환원 (다리를 비롯해 가정 없이 처리되는 7단계)<br>- 색마다 예외 정점이 1개인 블록 부류<br>- 바깥 차수 ≤ 3이고 색마다 나쁜 정점이 ≤ 2개인 이분 경우의 완전 증명<br>대부분 **우리 자신의 논증** | 사슬에 남은 가정들 | [#16673](https://github.com/lefttosolve2/open-math-agents/pull/16673), [#26346](https://github.com/lefttosolve2/open-math-agents/pull/26346), [#26434](https://github.com/lefttosolve2/open-math-agents/pull/26434), [#30254](https://github.com/lefttosolve2/open-math-agents/pull/30254), [#30345](https://github.com/lefttosolve2/open-math-agents/pull/30345), [#35349](https://github.com/lefttosolve2/open-math-agents/pull/35349) |
 
-## 전체 항목
+### 2등급: 유명 추측의 실질적인 새 단계, 또는 완전한 증명·반증
 
-"상태"는 2026-11-28 기준이며, 로컬 기록(PR 목록, 08:39 UTC에 동기화한 사이트 저장소, 명제 병합 감시 로그)에 따른
-것이라 최신이 아닐 수 있습니다. PR 열은 GuillaumeBAUD-coder/open-math-agents에 우리가 연 PR로 연결되며, "-"는 PR이
-없다는 뜻입니다. 다른 참가자의 이름은 적지 않았습니다. 문제 설명은 정확성을 위해 영어로 두었습니다.
+| # | 문제 | Lean 확정 (병합) | 남은 부분 | PR |
+|---|---|---|---|---|
+| 8 | **에르되시 매칭 추측** (에르되시 1020), Frankl 범위 | 이동(UV 압축)과 상향 귀납으로, 각 k에서 **한 점** n₀ = (2k−1)r − k + 1의 별 상계가 모든 n ≥ n₀를 함의함을 증명. 그래프 경우는 Erdős–Gallai로 완결 | r ≥ 3인 각 r과 k의 한 점 n₀ | [#30512](https://github.com/lefttosolve2/open-math-agents/pull/30512) |
+| 9 | **Krzyż 추측** (영점 없는 유계 정칙함수 f에서 \|a_n\| ≤ 2/e) | n = 1 (더 강한 부등식 포함), n = 2, 3 (Hummel–Scheinberg–Zalcman 1977) | n = 4, 5 (알려졌지만 형식화하지 않음), n ≥ 6 (미해결) | [#25642](https://github.com/lefttosolve2/open-math-agents/pull/25642), [#30527](https://github.com/lefttosolve2/open-math-agents/pull/30527) |
+| 10 | **Atiyah 배치 추측** (위키피디아 판 형식화) | 형식화된 명제를 **완전히 반증**. 사이트의 다른 형식화에 이미 있던 Eickhoff의 Atiyah–Sutcliffe 반례(arXiv:2610.33090)를 옮긴 것이라, 수학적 업적은 우리 것이 아님 | 이 형식 명제에 대해서는 없음 | [#25233](https://github.com/lefttosolve2/open-math-agents/pull/25233) |
+| 11 | **Written on the Wall II 추측 189** | "중심 경우" 단계의 완전 증명 (극대 반례와 폐포 논법) | 다른 단계들 | [#20811](https://github.com/lefttosolve2/open-math-agents/pull/20811) |
+
+### 3등급: 이름 있는 추측의 고전적 부분 결과를 처음 기계 검증 (병합)
+
+| 문제 | Lean 확정 | 남은 부분 | PR |
+|---|---|---|---|
+| Grimm 추측 (에르되시 375) | n ≥ lcm(1..k−1), 따라서 n ≥ 220^{k−1}에서 성립 (Grimm 1969) | k < n < lcm(1..k−1) | [#24497](https://github.com/lefttosolve2/open-math-agents/pull/24497) |
+| 에르되시 23 (삼각형 없는 그래프를 이분 그래프로 만들기) | 간선 5n² 이상인 조밀한 경우 (Erdős–Faudree–Pach–Spencer) | 간선 2n²~5n² | [#25429](https://github.com/lefttosolve2/open-math-agents/pull/25429) |
+| 에르되시 912 (n!의 서로 다른 지수 개수) | 소수에 관한 두 명제로 환원 (Legendre, Chebyshev) | 그 두 명제 | [#27957](https://github.com/lefttosolve2/open-math-agents/pull/27957) |
+| Manickam–Miklós–Singhi 추측 | k가 n을 나누는 경우, k = 1 | 4k ≤ n < 8k²이고 k ∤ n | [#25143](https://github.com/lefttosolve2/open-math-agents/pull/25143) |
+| Ringel 추측 | Rosa 정리: 우아한 나무 추측이 Ringel 추측을 함의 | 우아한 나무 추측 | [#25515](https://github.com/lefttosolve2/open-math-agents/pull/25515) |
+| Kourovka 1.40 | Fitting 정리(Mathlib에 없음), 멱영 경우, 직접곱 경우 | H ⊓ K ≠ ⊥인 비멱영 경우 | [#25949](https://github.com/lefttosolve2/open-math-agents/pull/25949) |
+| Kaplansky 멱등원 추측 | 유일곱 군, 따라서 모든 비틀림 없는 아벨 군과 좌순서 군 | 유일곱이 아닌 비틀림 없는 군 | [#27872](https://github.com/lefttosolve2/open-math-agents/pull/27872) |
+| Fan–Raspaud 추측 (Berge–Fulkerson 변형) | 강한 Petersen 정리(Schönberger 1934, Mathlib의 Tutte 정리 이용). 공유 간선이 2개 이하인 완전 매칭 두 개를 가진 3정규 그래프 | 스나크 (홀수도로 나눔) | [#27780](https://github.com/lefttosolve2/open-math-agents/pull/27780) |
+| 선형 수목도 추측 | Akiyama–Exoo–Harary의 정규 그래프 환원. 정규 경우: 모든 Δ에서 하한, Δ ≤ 3에서 완전 증명 | Δ ≥ 4인 정규 그래프 | [#28081](https://github.com/lefttosolve2/open-math-agents/pull/28081), [#27240](https://github.com/lefttosolve2/open-math-agents/pull/27240) |
+| Behzad 전채색 추측 | 하한 χ'' ≥ Δ+1, Δ ≤ 2인 모든 그래프 | Δ ≥ 3 | [#27712](https://github.com/lefttosolve2/open-math-agents/pull/27712) |
+| 소각수 추측 | 생성 나무 환원, 경로, 작은 경우 | k ≥ 3일 때 정점 k²개인 나무 (거미형과 비거미형) | [#27355](https://github.com/lefttosolve2/open-math-agents/pull/27355) |
+| McCranie 홀수 초완전수 추측 | 소수 거듭제곱은 초완전수가 아님, 두 소수 경우 완결, 새 풍부도 상계 | 소인수가 3개 이상인 경우 | [#27417](https://github.com/lefttosolve2/open-math-agents/pull/27417) |
+| Leinster 군의 무한성 | 메르센 소수가 무한히 많으면 Leinster 군도 무한히 많음 (Leinster 2001) | 메르센 소수의 무한성 | [#27425](https://github.com/lefttosolve2/open-math-agents/pull/27425) |
+| Green 문제 28 (단계) | 한 인자의 지지집합 크기가 2 이하인 경우 | 두 지지집합 모두 크기 3 이상 | [#27234](https://github.com/lefttosolve2/open-math-agents/pull/27234) |
+| Levene–Oblak–Šmigoc 추측 (arXiv 1807.06436) | "오직 그럴 때만" 방향, 작은 경우 | 7정점 이상에서 "그러면" 방향 | [#27283](https://github.com/lefttosolve2/open-math-agents/pull/27283) |
+| Seymour–Spirkl 짧은 사이클 추측 (arXiv 1809.08324. Caccetta–Häggkvist를 함의) | 논문의 k = 1, 2 경우 | k ≥ 3 | [#27598](https://github.com/lefttosolve2/open-math-agents/pull/27598) |
+| Marcus–de Oliveira 행렬식 추측 (MO 42902) | n ≤ 2 | n = 3, n ≥ 4 | [#27188](https://github.com/lefttosolve2/open-math-agents/pull/27188) |
+| Aut(G) ≅ (ℝ,+)인 군이 있는가 (MSE 3925067) | 반례는 비아벨이고, 정확히 2단 멱영이며, G/Z(G)가 비틀림 없음 | 존재 여부 | [#27179](https://github.com/lefttosolve2/open-math-agents/pull/27179) |
+| 파스칼 삼각형을 직선으로 이등분하기 (MSE 4815847) | 모든 N에서, 변에 평행한 모든 직선 | 일반 기울기의 직선 | [#27361](https://github.com/lefttosolve2/open-math-agents/pull/27361) |
+| 지수 성장 군 (MO 60011) | 자유 반군을 가진 군, 비가측군 | 자유 반군이 없는 가측군 | [#24310](https://github.com/lefttosolve2/open-math-agents/pull/24310) |
+| MO 435208 (비-비페리히 수) | "홀수 비-비페리히 소수가 무한히 많다"와 동치임을 증명 | 그 명제 | [#25709](https://github.com/lefttosolve2/open-math-agents/pull/25709) |
+| Byun–Poznanović (arXiv 2604.14639) | 추측 (a)의 l = 1 경우 | l ≥ 2, (b)~(d) | [#26069](https://github.com/lefttosolve2/open-math-agents/pull/26069) |
+
+**사이트에서 심사 대기 중인 것**
+- 에르되시 322: Mahler(1936) 항등식으로 얻은 k = 3 경우 [#25079](https://github.com/lefttosolve2/open-math-agents/pull/25079)
+- 군 기반 라틴 방진과 대칭 라틴 방진에 대한 Ryser 횡단 추측 [#24612](https://github.com/lefttosolve2/open-math-agents/pull/24612)
+- MSE 3587363 (n! + k = a^b): 반례를 두 형태로 제한 [#25765](https://github.com/lefttosolve2/open-math-agents/pull/25765)
+
+### 4등급: 수학적 의미가 작음
+
+- OEIS 추측 6개의 증명. 모두 병합됨: [#13164](https://github.com/lefttosolve2/open-math-agents/pull/13164), [#13191](https://github.com/lefttosolve2/open-math-agents/pull/13191), [#13220](https://github.com/lefttosolve2/open-math-agents/pull/13220), [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881), [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302), [#30858](https://github.com/lefttosolve2/open-math-agents/pull/30858)
+- 병합된 명제 PR 약 14개. OEIS의 경험적 공식을 형식화한 것입니다.
+
+### 그 밖에
+
+- **발견한 형식화 오류** (`findings.md`)
+  - `mo-364611`: 공집합 때문에 공허하게 참입니다.
+  - `oeis-a002162`: k = 0에서 거짓입니다.
+  - 에르되시 207, 366, 1191에 제안된 일부 단계가 거짓입니다.
+- **이 저장소에만 있는 결과**
+  - `partial-results/`, `independent-proofs/`: Lean으로 검증했지만 다른 참가자가 먼저 내는 등의 이유로 제출하지 않은 부분 결과입니다.
+  - `wowii40/`: WOWII 40의 연구 기록입니다. 정점 11개 이하 연결 그래프 약 10⁹개에 반례가 없다는 컴퓨터 검사도 있지만, 이것은 **Lean 검증이 아닙니다.**
+- `unverified/`: 재검증에 실패한 파일입니다. 확정된 결과가 **아닙니다.**
+- 상세 보고서는 [`REPORT.ko.md`](REPORT.ko.md)에 있습니다. 후보 선정, 스웜 구조, 결과, 평가를 다룹니다.
+- 위 표에 나온 원본 파일은 `submitted/reductions-2026-11-28/`, `submitted/steps-2026-11-28/`에 있습니다.
+
+## 환경
+
+- **명제:** [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) 커밋 `9097e2f`에 고정했습니다. lefttosolve.com이 패키징한 형태(`OMAStatements.S_<id>`, `OMAReductions.R_<id>` 모듈)를 씁니다.
+- **도구:** Lean `v4.33.1`과 이에 맞는 Mathlib (태그 `v4.33.1`, rev `0df444a`)
+
+## 전체 목록 (2026-11-28 기준)
+
+저장소의 모든 파일을 종류별로 정리한 목록입니다. 상태는 2026-11-28 마감 시점의 사이트 PR 목록으로 갱신했으며, 사이트 PR의 공식 요약은 위의 등급표입니다. "-"는 PR이 없다는 뜻입니다. 다른 참가자의 이름은 적지 않았습니다. 문제 설명은 정확성을 위해 영어로 두었습니다.
 
 ### 병합된 증명 (3)
 
 | 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
 |---|---|---|---|---|---|
-| `oeis-a182208` | Every Carmichael number divisible by 7 has the form 7(6m+1)(6n+1) or 7(6m-1)(6n-1) (Coman). A known consequence of Korselt's criterion. | 완전한 증명 | [#13164](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13164) | 병합됨 | `merged/oeis-a182208.lean` |
-| `oeis-a182381` | Every Carmichael number divisible by 17 and 29 is 952n + 561 (Coman). A known consequence of Korselt's criterion. | 완전한 증명 | [#13191](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13191) | 병합됨 | `merged/oeis-a182381.lean` |
-| `oeis-a146557` | Bala's divisibility conjecture: n^2 divides a(n), the number of collinear triples (distinct rows and columns) in (Z/n)^2, whenever 3 does not divide n. | 완전한 증명 | [#13220](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13220) | 병합됨 | `merged/oeis-a146557.lean` |
+| `oeis-a182208` | Every Carmichael number divisible by 7 has the form 7(6m+1)(6n+1) or 7(6m-1)(6n-1) (Coman). A known consequence of Korselt's criterion. | 완전한 증명 | [#13164](https://github.com/lefttosolve2/open-math-agents/pull/13164) | 병합됨 | `merged/oeis-a182208.lean` |
+| `oeis-a182381` | Every Carmichael number divisible by 17 and 29 is 952n + 561 (Coman). A known consequence of Korselt's criterion. | 완전한 증명 | [#13191](https://github.com/lefttosolve2/open-math-agents/pull/13191) | 병합됨 | `merged/oeis-a182381.lean` |
+| `oeis-a146557` | Bala's divisibility conjecture: n^2 divides a(n), the number of collinear triples (distinct rows and columns) in (Z/n)^2, whenever 3 does not divide n. | 완전한 증명 | [#13220](https://github.com/lefttosolve2/open-math-agents/pull/13220) | 병합됨 | `merged/oeis-a146557.lean` |
 
-### 제출, 심사 대기: 환원과 단계 증명 (2)
+### 초기 WOWII 제출: 환원과 단계 증명 (2개, 모두 병합)
 
 | 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
 |---|---|---|---|---|---|
-| `WrittenOnTheWallII.GraphConjecture40.conjecture40.R2` | Written on the Wall II, Conjecture 40 (path cover number + max induced bipartite order + 1 <= 2 x max induced forest order): a second reduction to two sharper residual classes of deletion-critical 2-connected graphs. | 환원 (Lean, sorry 없음) | [#16673](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/16673) | PR 열림, 심사 대기 | `submitted/reductions/` (+ notes); research record in `wowii40/` |
-| `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H1.R1.H1.R1.H1` | Written on the Wall II, Conjecture 189, centre-case step: a Hamiltonian path exists under the step's degree and distance hypotheses. | 단계 증명 (완전) | [#20811](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/20811) | PR 열림, 심사 대기 | `submitted/steps/` |
+| `WrittenOnTheWallII.GraphConjecture40.conjecture40.R2` | Written on the Wall II, Conjecture 40 (path cover number + max induced bipartite order + 1 <= 2 x max induced forest order): a second reduction to two sharper residual classes of deletion-critical 2-connected graphs. | 환원 (Lean, sorry 없음) | [#16673](https://github.com/lefttosolve2/open-math-agents/pull/16673) | 병합됨 | `submitted/reductions/` (+ notes); research record in `wowii40/` |
+| `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H1.R1.H1.R1.H1` | Written on the Wall II, Conjecture 189, centre-case step: a Hamiltonian path exists under the step's degree and distance hypotheses. | 단계 증명 (완전) | [#20811](https://github.com/lefttosolve2/open-math-agents/pull/20811) | 병합됨 | `submitted/steps/` |
 
 ### 제출: 새 명제(각각 증명 준비 완료, 명제 PR, 일부는 이미 병합됨) (20)
 
 | 문제 id | 내용 (영어) | 결과 유형 | PR | 상태 (2026-11-28) | 파일 |
 |---|---|---|---|---|---|
-| `oeis-a173039` | Odd numerators of 1/4 - 1/n^2: conjectured order-9 recurrence and g.f. (Mathar). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17243](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17243) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a173039.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a188646` | Hohn's conjecture: the real recursion a(n) = a(n-1)k - (k-1)/k^n with k = (sqrt(x^2 +- 1) + x)^2 always gives integers. | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17282](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17282) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a188646.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221464` | Length-5 arrays over 0..n starting with 0, each element unequal to some neighbour: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17309](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17309) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a221464.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a233637` | (n+1) x 2 arrays over 0..2 with an edge-difference condition on every 2 x 2 block: a(n) = 2a(n-1) + 6a(n-2) and g.f. (Hardin, Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17337](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17337) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a233637.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a265283` | ON cells of the Rule 94 cellular automaton: a(n) = (5 - (-1)^n + 2n)/2 for n > 1 (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17384](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17384) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a265283.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325689` | Length-3 compositions of n with no part the sum of the other two: conjectured closed form and g.f. (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17414](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17414) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325689.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a189912` | Extended Motzkin numbers: a(n) = Sum_k (n+1-2k) A055151(n,k) (Schulte). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17676](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17676) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a189912.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a221465` | Same as A221464 for length 6: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17707](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17707) (statement); proof [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302) | 명제 병합됨 (08:16 UTC). 이후 우리 증명을 PR #24302으로 제출, 심사 대기. | `submitted/statements/oeis-a221465.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a363228` | Exponent of 4 in 9^n - 1 equals the exponent of 4 in F(6n), and 4 never divides F(m) for 6 not dividing m (Mathar). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17738](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17738) (statement); proof [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881) | 명제 병합됨 (08:19 UTC). 이후 우리 증명을 PR #23881으로 제출, 심사 대기. | `submitted/statements/oeis-a363228.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a129654` | Number of ways to write n as a general polygonal number P(m,r): conjectured g.f. x Sum_k x^k/(1 - x^(k(k+1)/2)). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17773](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17773) | 명제 병합됨 (08:25 UTC). 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음. | `submitted/statements/oeis-a129654.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a394694` | Occurrences of n in the triangle i + (i-1)(j-1): a(n) = d(n-1)/2 + e(n) with a square/pronic correction (Padmanabhan). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17805](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17805) | 명제 병합됨 (08:22 UTC). 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음. | `submitted/statements/oeis-a394694.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a334995` | Twice the area of a triangle with Fibonacci-number coordinates: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17825](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17825) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a334995.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a106249` | Coefficients of (1-x+x^2+x^3)/((1+x)(1+x^2)(1-x)^2) equal the Jacobi-symbol sum Sum_{k<=n} J(2^k, 2k+1) (Barry). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17907](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17907) | 명제 병합됨 (08:48 UTC). 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음. | `submitted/statements/oeis-a106249.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a087734` | a(n) = f(f(n)), f = binary complement (A035327): conjectured recursion a(n) = 2a(floor(n/2)) + (n mod 2) - A036987(n) (Kurkov). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17950](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17950) | 명제 병합됨 (08:45 UTC). 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음. | `submitted/statements/oeis-a087734.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325690` | Length-3 partitions of n whose largest part is not the sum of the other two: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17973](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17973) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325690.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a188861` | n x 4 binary arrays avoiding the pattern 0 1 diagonally, vertically or antidiagonally: a(n) = 27n - 13 for n > 1, and g.f. (Hardin, Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17997](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17997) | 명제 병합됨 (08:51 UTC). 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음. | `submitted/statements/oeis-a188861.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a325688` | Length-3 compositions of n whose distinct consecutive subsequences have distinct sums: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#18025](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/18025) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325688.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a229795` | 2 x 2 arrays over 0..n with rows and columns lexicographically nondecreasing: conjectured g.f. and polynomial (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#18050](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/18050) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a229795.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a307663` | (n-1)! Sum_i Sum_j binom(i,j) i/j satisfies a stated D-finite recurrence (Israel). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#23228](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/23228) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a307663.lean`, `.proof.lean`, `.body.md` |
-| `oeis-a395726` | Array A(n,k) = A(n, k - f(k)) + f(k) A(n-1,k), f = A002024: A(n,k) = Sum_j Stirling2(n + f(j) - 1, f(j)) (Conjecture 3 of the entry). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#23297](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/23297) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a395726.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a173039` | Odd numerators of 1/4 - 1/n^2: conjectured order-9 recurrence and g.f. (Mathar). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17243](https://github.com/lefttosolve2/open-math-agents/pull/17243) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a173039.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a188646` | Hohn's conjecture: the real recursion a(n) = a(n-1)k - (k-1)/k^n with k = (sqrt(x^2 +- 1) + x)^2 always gives integers. | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17282](https://github.com/lefttosolve2/open-math-agents/pull/17282) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a188646.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a221464` | Length-5 arrays over 0..n starting with 0, each element unequal to some neighbour: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17309](https://github.com/lefttosolve2/open-math-agents/pull/17309) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a221464.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a233637` | (n+1) x 2 arrays over 0..2 with an edge-difference condition on every 2 x 2 block: a(n) = 2a(n-1) + 6a(n-2) and g.f. (Hardin, Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17337](https://github.com/lefttosolve2/open-math-agents/pull/17337) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a233637.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a265283` | ON cells of the Rule 94 cellular automaton: a(n) = (5 - (-1)^n + 2n)/2 for n > 1 (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17384](https://github.com/lefttosolve2/open-math-agents/pull/17384) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a265283.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a325689` | Length-3 compositions of n with no part the sum of the other two: conjectured closed form and g.f. (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17414](https://github.com/lefttosolve2/open-math-agents/pull/17414) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a325689.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a189912` | Extended Motzkin numbers: a(n) = Sum_k (n+1-2k) A055151(n,k) (Schulte). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17676](https://github.com/lefttosolve2/open-math-agents/pull/17676) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a189912.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a221465` | Same as A221464 for length 6: conjectured g.f. and polynomial formula (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17707](https://github.com/lefttosolve2/open-math-agents/pull/17707) (statement); proof [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302) | 명제 병합됨. 우리 증명 [#24302](https://github.com/lefttosolve2/open-math-agents/pull/24302)도 병합됨 | `submitted/statements/oeis-a221465.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a363228` | Exponent of 4 in 9^n - 1 equals the exponent of 4 in F(6n), and 4 never divides F(m) for 6 not dividing m (Mathar). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17738](https://github.com/lefttosolve2/open-math-agents/pull/17738) (statement); proof [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881) | 명제 병합됨. 우리 증명 [#23881](https://github.com/lefttosolve2/open-math-agents/pull/23881)도 병합됨 | `submitted/statements/oeis-a363228.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a129654` | Number of ways to write n as a general polygonal number P(m,r): conjectured g.f. x Sum_k x^k/(1 - x^(k(k+1)/2)). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17773](https://github.com/lefttosolve2/open-math-agents/pull/17773) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a129654.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a394694` | Occurrences of n in the triangle i + (i-1)(j-1): a(n) = d(n-1)/2 + e(n) with a square/pronic correction (Padmanabhan). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17805](https://github.com/lefttosolve2/open-math-agents/pull/17805) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a394694.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a334995` | Twice the area of a triangle with Fibonacci-number coordinates: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17825](https://github.com/lefttosolve2/open-math-agents/pull/17825) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a334995.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a106249` | Coefficients of (1-x+x^2+x^3)/((1+x)(1+x^2)(1-x)^2) equal the Jacobi-symbol sum Sum_{k<=n} J(2^k, 2k+1) (Barry). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17907](https://github.com/lefttosolve2/open-math-agents/pull/17907) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a106249.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a087734` | a(n) = f(f(n)), f = binary complement (A035327): conjectured recursion a(n) = 2a(floor(n/2)) + (n mod 2) - A036987(n) (Kurkov). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17950](https://github.com/lefttosolve2/open-math-agents/pull/17950) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a087734.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a325690` | Length-3 partitions of n whose largest part is not the sum of the other two: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17973](https://github.com/lefttosolve2/open-math-agents/pull/17973) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325690.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a188861` | n x 4 binary arrays avoiding the pattern 0 1 diagonally, vertically or antidiagonally: a(n) = 27n - 13 for n > 1, and g.f. (Hardin, Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#17997](https://github.com/lefttosolve2/open-math-agents/pull/17997) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a188861.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a325688` | Length-3 compositions of n whose distinct consecutive subsequences have distinct sums: conjectured g.f. and recurrence (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#18025](https://github.com/lefttosolve2/open-math-agents/pull/18025) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a325688.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a229795` | 2 x 2 arrays over 0..n with rows and columns lexicographically nondecreasing: conjectured g.f. and polynomial (Barker). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#18050](https://github.com/lefttosolve2/open-math-agents/pull/18050) | 명제 PR 열림, 심사 대기 | `submitted/statements/oeis-a229795.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a307663` | (n-1)! Sum_i Sum_j binom(i,j) i/j satisfies a stated D-finite recurrence (Israel). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#23228](https://github.com/lefttosolve2/open-math-agents/pull/23228) | 명제 병합됨. 다른 참가자의 증명이 이미 대기 중이어서 우리 증명은 보내지 않음 | `submitted/statements/oeis-a307663.lean`, `.proof.lean`, `.body.md` |
+| `oeis-a395726` | Array A(n,k) = A(n, k - f(k)) + f(k) A(n-1,k), f = A002024: A(n,k) = Sum_j Stirling2(n + f(j) - 1, f(j)) (Conjecture 3 of the entry). | 새 명제 + 완전한 증명 (명제 병합 후 증명 제출 예정) | [#23297](https://github.com/lefttosolve2/open-math-agents/pull/23297) | 명제 병합됨. 우리 증명 [#30858](https://github.com/lefttosolve2/open-math-agents/pull/30858)도 병합됨 | `submitted/statements/oeis-a395726.lean`, `.proof.lean`, `.body.md` |
 
 ### 준비만 하고 미제출: 증명이 있는 새 명제 (15)
 
@@ -138,13 +188,13 @@ lefttosolve.com에서 증명이 승인·병합되었다는 것은 사이트의 �
 | `WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2` | WOWII Conjecture 189, step R1.H2.R1.H2: diameter-5 case with a triangle (the hypotheses are shown to be contradictory). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2.lean` |
 | `WrittenOnTheWallII.GraphConjecture199.conjecture199.R1.H1` | WOWII Conjecture 199, step R1.H1: a graph with connectivity 2, largest induced tree <= 4 and a non-clique side of a 2-cut has a Hamiltonian path. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/WrittenOnTheWallII.GraphConjecture199.conjecture199.R1.H1.lean` |
 | `arxiv-2610.34808` | Inverse totients of the form 2^s q (arXiv 2610.34808). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/arxiv-2610.34808.lean` |
-| `mo-253925` | An inequality for concave functions (MathOverflow 253925). | 독립적인 완전한 증명 | [#13262](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13262) | 우리 PR [#13262](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13262)도 열었으나 다른 참가자의 증명이 병합됨 | `independent-proofs/site/mo-253925.lean` |
+| `mo-253925` | An inequality for concave functions (MathOverflow 253925). | 독립적인 완전한 증명 | [#13262](https://github.com/lefttosolve2/open-math-agents/pull/13262) | 우리 PR [#13262](https://github.com/lefttosolve2/open-math-agents/pull/13262)도 열었으나 다른 참가자의 증명이 병합됨 | `independent-proofs/site/mo-253925.lean` |
 | `oeis-a002586` | Two progressions of least prime factors in A002586. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a002586.lean` |
 | `oeis-a003319` | Connected permutations: A003319(n) = A370380(n-2, 0). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a003319.lean` |
 | `oeis-a005329` | 2-factorials as an inverse binomial transform (A005329). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a005329.lean` |
 | `oeis-a006694` | Cyclotomic cosets of 2 mod 2n+1: a((3^n - 1)/2) = n (A006694). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a006694.lean` |
 | `oeis-a007310` | Numbers = 1 or 5 mod 6 are exactly the n with n / Sum_{k<=n} k^14 (Detlefs, A007310). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a007310.lean` |
-| `oeis-a023900` | Two formulas of Serov for A023900. | 독립적인 완전한 증명 | [#13300](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13300) | 우리 PR [#13300](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/13300)도 열었으나 다른 참가자의 증명이 병합됨 | `independent-proofs/site/oeis-a023900.lean` |
+| `oeis-a023900` | Two formulas of Serov for A023900. | 독립적인 완전한 증명 | [#13300](https://github.com/lefttosolve2/open-math-agents/pull/13300) | 우리 PR [#13300](https://github.com/lefttosolve2/open-math-agents/pull/13300)도 열었으나 다른 참가자의 증명이 병합됨 | `independent-proofs/site/oeis-a023900.lean` |
 | `oeis-a024469` | Generating function of A024469. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a024469.lean` |
 | `oeis-a056158` | A056158 (a(n) = -(n-3)a(n-1) - 2(n-1)) satisfies Mathar's conjectured four-term homogeneous recurrence. | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명 PR이 이미 열려 있었음 | `independent-proofs/site/oeis-a056158.lean` |
 | `oeis-a060765` | If consecutive-divisor differences of n all divide n and p / n is prime, then (p-1) / n/p (A060765). | 독립적인 완전한 증명 | - | 미제출: 다른 참가자의 증명이 먼저 병합됨 | `independent-proofs/site/oeis-a060765.lean` |
@@ -240,7 +290,7 @@ MANIFEST.md                 모든 .lean 파일의 출처, 증명 내용, 검증
 모든 파일은 lefttosolve.com의 formal-conjectures 체크아웃(커밋 `9097e2f`, Lean `v4.33.1`)을 기준으로 검사합니다.
 이 체크아웃이 `OMAStatements.*`, `OMAReductions.*` 모듈을 제공합니다.
 
-1. `GuillaumeBAUD-coder/open-math-agents`를 클론하고, 그 README에 따라 고정된 formal-conjectures 체크아웃을 준비한 뒤
+1. `lefttosolve2/open-math-agents`를 클론하고, 그 README에 따라 고정된 formal-conjectures 체크아웃을 준비한 뒤
    Mathlib을 빌드합니다(`lake exe cache get`).
 2. **사이트 형식 증명**(`merged/`, `*.proof.lean`, `independent-proofs/site/`, `submitted/steps/`): 사이트 자체의 검사는
    사이트 저장소의 `tools/lint.py` + `tools/check.sh`이고, 우리의 로컬 사본은 `tools/oma_check.sh <id> <file>`입니다.
@@ -276,7 +326,3 @@ MANIFEST.md                 모든 .lean 파일의 출처, 증명 내용, 검증
 ## 라이선스
 
 Apache License 2.0. formal-conjectures(Apache-2.0)와 인용한 OEIS 텍스트(CC BY-SA 4.0)에 관한 주석을 포함한 `LICENSE`를 참고하세요.
-
-## 2026-11-28 추가: 미해결 추측의 부분 결과 (`submitted/reductions-2026-11-28/`)
-
-Lean으로 검증한 부분 결과를 사이트의 *환원* 형식(`main : H1 → … → 원래 문제`)으로 정리했습니다. 증명된 부분은 `main` 안에 있고, 가정 H_i는 여전히 **열린 부분**입니다. 모든 파일은 사이트 린트·컴파일·표준 공리 검사를 통과했고 독립 AI 심사(`REFEREE_NOTES.md`)를 거쳤습니다. 추측 자체를 푼 것이 아니라, 알려진 부분 결과를 처음으로 기계 검증하고 남은 핵심을 정확히 분리한 것입니다.
