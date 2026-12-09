@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Joint path-length and placement bounds on the six-row Hex strip}
+\author{Research draft. Author details pending.}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In Hex without swap, a winning crossing can omit stones that were necessary
+to force it. We study the joint bound on the size of a crossing and the
+number of placements allowed to produce it. On the height-six infinite
+strip the minimal pairs are $(7,9)$ and $(8,8)$. Ten columns are necessary
+and sufficient to realize the first pair on a fixed finite rectangle.
+The proof combines an analytic reduction with reproducible finite
+calculations.
+\end{abstract}
+
+\section{Joint bounds}
+Use cells $(x,y)$ with $x\in\mathbb Z$ and $0\le y\le5$. Adjacent cells
+differ by $(1,0),(0,1),(-1,1)$ or their negatives. Blue moves first and
+aims to cross from row zero to row five. Write $(L,K)$ for a guarantee of a
+crossing of at most $L$ cells by the $K$th Blue placement, counting every
+placement. Blue's longer crossings leave the bounded objective pending.
+On the infinite strip Red's objective is to prevent the crossing.
+
+\begin{theorem}
+On the empty six-row strip the minimal feasible pairs, in coordinatewise
+order, are $(7,9)$ and $(8,8)$. Of the fixed six-row rectangles that admit
+the pair $(7,9)$, the smallest has ten columns.
+\end{theorem}
+
+\section{Reducing positions to finite games}
+Write $B,R$ for the occupied sets and $k$ for the remaining Blue budget.
+Consider all crossing paths with at most $L$ cells. A path can be trimmed
+to meet the boundary rows only at its ends, and shortcuts along chords
+cannot increase either length or the number of missing Blue stones.
+It is therefore enough to consider trimmed induced paths. A target is
+the set $P\setminus B$ of free cells of such a path $P$, provided
+$P\cap R=\varnothing$ and $|P\setminus B|\le k$. Retain the inclusion-minimal
+targets. An empty target is a win and an empty target family is a hold.
+
+A Blue move deletes its cell from each target, reduces $k$ by one and
+drops unaffordable targets. A Red move discards the targets containing its
+cell. Both updates preserve the irrelevance of strict supersets. A target
+that is already unaffordable cannot become affordable, because one Blue
+move supplies at most one of its missing stones. Backward induction gives
+an existential move test on Blue turns and a universal move test on Red
+turns. A move outside the target support acts as a pass, spending one
+of Blue's turns if Blue makes it. Adding targets or shrinking them can
+only help Blue. A supported move consequently weakly improves on a pass
+for its mover, which justifies restricting the finite recursion to its
+support. A legal exterior reply to a finite board's strategy is handled
+by the pass case. The deployed checkers cache positions and omit
+inclusion-redundant targets.
+
+\section{Why distant moves are covered}
+For the defense at $(7,8)$ use the coordinate $t(x,y)=2x+y$.
+A trimmed path of length at most seven has five down steps and at most
+one horizontal step. There are 32 six-cell and 64 seven-cell shapes up
+to horizontal translation. Their $t$-spans are at most five and seven.
+The checker enumerates these shapes directly.
+
+Translate and half-turn the opening to $a=(0,j)$ for $j=0,1,2$. Red
+answers $r=(-1,j+2)$. Reflection $(x,y)\mapsto(j-x-y,y)$ fixes both
+stones, so the second Blue stone $b$ can be taken to satisfy $t(b)\ge j$.
+The supplied second Red reply is within two $t$-units of $a$ or $b$.
+
+After Blue's third move $c$, five placements remain. Every affordable
+six-cell target contains at least one Blue stone, and every affordable
+seven-cell target contains at least two. If $c$ is more than twelve
+$t$-units from both other Blue stones, paths through it form a separate
+six-cell target family, lying within five units of $c$. Earlier target
+families lie within seven units of the other stones. Neither existing
+Red stone affects the separate family. Move $c$ to thirteen or fourteen
+units past $b$, preserving its row and the parity of $t$.
+
+If $t(b)-j>26$, compress that gap to 25 or 26 with the same parity.
+Move a nearby Red reply with its anchor and move a non-isolated third
+Blue stone with the anchor within twelve units of it. The occupied
+groups stay disjoint in the target game: a group with two Blue stones
+reaches at most $12+7=19$ from its anchor, and the singleton group's
+targets reach at most five. The sum is less than either compressed
+gap. The isolated case uses the separate-family rule above.
+The move of each group is a horizontal translation, preserving all
+target edges and incidences within that group. This accounts for
+crossings that bypass the first stone, and the Red reply is chosen
+before Blue's third move. Later moves outside the finite support are
+covered by the residual game.
+
+\section{Finite checks and conclusion}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Board & Objective & Replay \\
+\midrule
+Six by ten & $(7,9)$ & Blue win, all first Red replies and pass \\
+Six by nine & $(7,9)$ & Red hold, 27 opening classes and 1,404 second moves \\
+Six-row strip & $(7,8)$ & Red hold, 27,699 third-move representatives \\
+Six by eight & $(8,8)$ & Blue win, all first Red replies and pass \\
+\bottomrule
+\end{tabular}
+\end{center}
+The witness on ten columns opens at \texttt{e2} in the checker
+coordinates. Red's nine-column reply book covers all openings up to
+half-turn symmetry. Finite-board wins extend to the strip via the pass
+case, and winning on fewer than nine columns would also give a win on
+nine columns. This proves the width assertion. Stromquist's pairing
+defense excludes six-cell crossings on the empty height-six strip
+\cite{stromquist}. The hold at $(7,8)$ also excludes any crossing by
+placement seven. The two wins are therefore the minimal bounds.
+
+\paragraph{Reproduction and provenance.}
+Run \verb|sh replay.sh| with a C and a C++17 compiler. The new result
+uses finite computation and the reductions above. Earlier Lean-checked
+results on the six-by-six board and the height-five strip are archived
+separately. Codex was used to develop, review and replay the checks and
+to draft this research companion.
+
+\begin{thebibliography}{9}
+\bibitem{campbell} G. Campbell, On optimal play in the game of Hex,
+\emph{Integers} 4 (2004), G02.
+\bibitem{stromquist} W. Stromquist, Winning paths in $N$-by-infinity Hex,
+\emph{Integers} 7 (2007), G05.
+\end{thebibliography}
+\end{document}
