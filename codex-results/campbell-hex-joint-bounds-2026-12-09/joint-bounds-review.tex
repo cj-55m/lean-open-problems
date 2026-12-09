@@ -1,0 +1,930 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Blue}{\mathrm{B}}
+\newcommand{\Red}{\mathrm{R}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{Joint Bounds on Path Length and Placement Count in Hex}
+\author{Author details to be confirmed before deposit}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Campbell conjectured that on a six-by-six Hex board the shortest guaranteed winning path and the fewest placements needed to force a win both have value nine. We compute the two optima exactly, obtaining eight cells and ten placements, respectively. A single strategy attains both bounds. We characterize the short crossing paths by a row recurrence and verify the strategies by finite-game evaluation and explicit pairing certificates. Lean checks the two lower bounds using compressed pairing certificates, the common upper bound, and the exact joint bound of seven cells and seven placements after 22 first replies to \texttt{d3}. The remaining reply budgets are eight, nine, or ten. Only \texttt{d4} forces the tenth placement, and \texttt{c4} is then the unique second Blue move meeting both global bounds. On the height-five infinite strip, explicit local strategies prove that six placements are necessary and sufficient. Lean checks that threshold with Red allowed to move in any integer column.
+On the height-six infinite strip, the minimal joint bounds are $(7,9)$ and $(8,8)$, and the first pair needs at least ten columns on a fixed rectangle. These last results use separately replayed finite calculations.
+\end{abstract}
+
+\section{Introduction}
+
+In standard Hex without the swap rule, two players alternate placing stones on an $n$-by-$n$ rhombus. The first player, Blue, connects the top and bottom sides. Red connects the left and right sides. A crossing is a path of cells of one color joining its two sides; its length is the number of cells. Let $\delta(n)$ be the least number of Blue placements within which Blue can force a crossing in ordinary Hex. In the length-limited game, a Blue crossing longer than the cap does not end play. Let $\lambda(n)$ be the least cap for which Blue can force a winning crossing in that game. Both counts include all the cells or placements in question, with the opening counted as Blue's first placement.
+
+Campbell conjectured $\lambda(6)=\delta(6)=9$ \cite[Conjectures 19 and 20]{campbell}. Casco, Pacifico and Sanhueza determined the five-by-five values by constructing local connections and barriers, and left the six-by-six case and equality of the two parameters open \cite[Section 6]{casco}. In 2024, HZY reported 19 alternating moves as a KataHex estimate for optimal play in ordinary six-by-six Hex \cite{hzy}. The nineteenth move is Blue's tenth placement, so the estimate predicts $\delta(6)=10$. We give an exact determination of that placement count and of the path-length parameter. The search for ordinary Hex wins on larger boards uses virtual connections and game-state reductions \cite{hayward7}. Here the state retains a family of targets and a placement budget so that the same recurrence can impose both constraints.
+
+\begin{theorem}\label{thm:main}
+On the six-by-six board,
+\[
+\lambda(6)=8,\qquad \delta(6)=10.
+\]
+There is a strategy that forces a crossing of at most eight cells by Blue's tenth placement in Campbell's length-limited game.
+\end{theorem}
+
+The two optima measure different aspects of a strategy. Blue may spend placements outside the path it ultimately completes. Our upper bound exploits this freedom by composing local connections from a common anchor. The lower bounds use Red strategies built from explicit replies and disjoint pairs of cells. The appendices supply the finite verification data and identify the part checked by the Lean kernel.
+
+\section{From crossings to a finite game}
+
+Label the columns $a,\ldots,f$ and the rows $1,\ldots,6$. In integer (column, row) coordinates, adjacent cells differ by one of
+\[
+(1,0),\;(-1,0),\;(0,1),\;(0,-1),\;(1,-1),\;(-1,1).
+\]
+Write $V$ for the set of cells. The half-turn preserves adjacency and both players' side pairs.
+
+For a positive integer $\ell$, let $\mathcal P_\ell$ be the family of cell sets of induced top-to-bottom paths of at most $\ell$ cells that meet each of the two boundary rows only at their endpoints.
+
+\begin{lemma}[Completeness of the target family]\label{lem:paths}
+A set $S\subseteq V$ contains a top-to-bottom crossing of at most $\ell$ cells if and only if it contains some $P\in\mathcal P_\ell$.
+\end{lemma}
+\begin{proof}
+The reverse implication follows from the definition of $\mathcal P_\ell$. For the forward implication, take a shortest top-to-bottom path in the graph induced by the cells of the given crossing. Any edge between nonconsecutive vertices would shorten it. An additional visit to the top row would let us delete an initial segment, and an early visit to the bottom row would let us delete a final segment. The resulting shortest path has neither feature and is no longer than the crossing we started with.
+\end{proof}
+
+\subsection{Counting short crossings by rows}
+
+\begin{lemma}\label{lem:row}
+On an $h$-row Hex board, $h\ge 2$, an induced top-to-bottom path that meets each boundary row just once and has at most $h+3$ cells has no step toward the top.
+\end{lemma}
+\begin{proof}
+The first and last steps that change rows both increase the row index. If the row index ever decreases, the sequence of row-changing steps has at least two changes of direction. Each such change requires an intervening horizontal step. Indeed, two consecutive steps in opposite row directions end in the starting row at a column distance of at most one from the starting cell. They would either repeat that cell or create a chord. Since the net change in row index is $h-1$, any path with a step toward the top has at least $h+1$ row-changing steps. With the two horizontal steps it therefore has at least $h+3$ edges and $h+4$ cells.
+\end{proof}
+
+In the range of Lemma~\ref{lem:row}, every row contains a single traversed interval. For an entry column $u$ and an exit column $v$, denote that interval by $I(u,v)=[\min(u,v),\max(u,v)]\cap\mathbb Z$. If two successive rows use intervals $I=I(u,v)$ and $J=I(u',v')$, there are
+\[
+N(I,J)=\card{I\cap J}+\card{(I-1)\cap J}
+\]
+edges between them, where $I-1=\{x-1:x\in I\}$. The path uses the edge from $v$ to $u'$, so $u'\in\{v,v-1\}$. Inducedness requires $N(I,J)=1$, since any other edge between the intervals would be a chord. These two conditions also suffice. A horizontal interval has no chord within its own row, and nonconsecutive rows have no edges between them.
+
+Let $F_i(u,v)$ be the generating polynomial by number of cells for partial paths through row $i$ with that row's entry and exit columns fixed. For the singleton first row set $F_1(u,u)=z$ and $F_1(u,v)=0$ for $u\ne v$. For fixed $a,b$, let $T(a,b)$ be the pairs $(u,v)$ satisfying the two transition conditions with $u'=a,v'=b$. The recurrence is
+\[
+F_{i+1}(a,b)=z^{\card{I(a,b)}}\!
+ \sum_{(u,v)\in T(a,b)} F_i(u,v).
+\]
+At the last row keep only singleton states. An induced path has unique order once oriented from its top endpoint, so each cell set contributes once. On six rows and six columns, the coefficients of $\sum_u F_6(u,u)$ through degree nine are
+\[
+112z^6+194z^7+254z^8+288z^9.
+\]
+In particular,
+\begin{equation}\label{eq:pathcounts}
+\card{\mathcal P_7}=306,\qquad
+\card{\mathcal P_8}=560,\qquad
+\card{\mathcal P_9}=848.
+\end{equation}
+The strategy verifiers construct the actual target sets by depth-first enumeration. They extend paths from every top cell and reject repeated vertices, returns to the top row, and chords. They stop on first reaching the bottom row or at the length limit. The row recurrence provides a separate check on the sizes of these families.
+
+\subsection{An exact recurrence}
+
+Let $(B,R)$ denote the disjoint occupied sets, let $k$ be the remaining number of Blue placements, and write $U=V\setminus(B\cup R)$. In a game with target family $\mathcal P$, the viable targets are
+\begin{equation}\label{eq:active}
+\mathcal A(B,R,k)=
+\{P\in\mathcal P : P\cap R=\varnothing,\ \card{P\setminus B}\le k\}.
+\end{equation}
+Define $W_t(B,R,k)\in\{0,1\}$ to indicate whether Blue can force a target, with $t\in\{\Blue,\Red\}$ to move. If some target is contained in $B$, the value is $1$. Otherwise the value is $0$ when no viable target remains, when $k=0$, or when $U=\varnothing$. In the remaining cases,
+\begin{align}
+ W_{\Blue}(B,R,k)
+   &=\bigvee_{x\in U} W_{\Red}(B\cup\{x\},R,k-1), \label{eq:blue}\\
+ W_{\Red}(B,R,k)
+   &=\bigwedge_{x\in U} W_{\Blue}(B,R\cup\{x\},k). \label{eq:red}
+\end{align}
+Induction on $\card U$ proves the recurrence, since a Blue strategy chooses one legal move and must deal with every legal Red move.
+
+These equations can evaluate the length-limited objective without explicitly terminating at a Red crossing. The two colors cannot both connect their opposite sides in Hex \cite{campbell}. A Red crossing, once formed, survives all later placements and rules out every later Blue crossing. In ordinary play an earlier Blue crossing already gives a win at that placement count. For the length-limited objective, continuing after an overly long Blue crossing is part of Campbell's rule.
+
+\begin{lemma}[Permanent elimination and move reduction]\label{lem:prune}
+Once a target is discarded by \eqref{eq:active}, it cannot later become viable. If $\mathcal A(B,R,k)$ is nonempty and no target is complete, it suffices in \eqref{eq:blue}--\eqref{eq:red} to test moves in
+\[
+D=\bigcup_{P\in\mathcal A(B,R,k)}(P\setminus B).
+\]
+\end{lemma}
+\begin{proof}
+Red's stones persist. On a Blue turn $\card{P\setminus B}$ decreases by at most one and the budget decreases by one. Therefore either cause of elimination persists.
+
+Freeze the surviving target family at the current position and consider the remaining game with passes allowed on either turn. A Blue pass consumes one Blue placement, and the resulting game has a finite horizon. Cells outside $D$ affect none of the surviving targets, so playing there has the same effect on these targets as passing.
+
+In this pass-allowed game, claiming a free cell weakly improves the mover's prospects relative to passing. To see this, let the mover simulate a strategy from the position after the pass. All actual moves of the opponent are legal in the simulation. The mover can carry out every simulated move, except that a request to occupy a cell already claimed by the mover in the actual game can be replaced by a pass. The two plays stay synchronized in turns and Blue budget, and the actual mover always owns a superset of its simulated stones. For a Blue strategy, completing a target in the simulation completes it in the actual game. For a Red strategy, after each turn any actual Blue stones also occur in the simulation, so avoidance of all targets transfers. The comparison also covers a full actual board, since all later turns there can be treated as passes and the winner for this target objective is already fixed.
+
+At every nonterminal state with a viable target, at least one cell of $D$ is free. Each player can therefore obtain its optimal value in the pass-allowed game using a move in $D$. Applying this at every remaining turn yields optimal choices that are legal in the original game until a target is complete or none is viable. This proves the move reduction.
+\end{proof}
+
+The evaluations also use immediate-threat simplifications. A target with one missing cell can be completed on Blue's turn. On Red's turn two distinct such cells imply a Blue win, while a unique such cell must be occupied by Red to avoid immediate loss. On Blue's turn, two targets with missing sets $\{x,y\}$ and $\{x,z\}$ for distinct $y,z$ can be reduced to that two-threat position by playing $x$, provided there are at least two placements left. These are consequences of \eqref{eq:blue}--\eqref{eq:red}. The verifiers evaluate all other cases recursively.
+
+\section{A single strategy for the two upper bounds}
+
+We use Blue's opening \texttt{d3}, which is also a winning opening for ordinary Hex in Hayward's diagrams \cite{hayward}. For most first replies by Red, a disjoint-region argument reduces the search. Here a region is a specified set of free cells, together with already occupied Blue cells that may be used in a connection.
+
+\begin{lemma}[Composition of local connections]\label{lem:compose}
+Suppose an occupied Blue anchor $s$ can be connected to the top and bottom in two local games, each with Red to move. Suppose their free regions are disjoint, the placement budgets are $k_1,k_2$, and the resulting routes from $s$ have at most $e_1,e_2$ edges. Then Blue can force a full crossing using at most $k_1+k_2$ further placements and at most $e_1+e_2+1$ cells in a crossing.
+\end{lemma}
+\begin{proof}
+Maintain the two local strategies. When Red moves in an unfinished region, play its prescribed response there. Otherwise advance an unfinished local strategy, treating Red's move as a pass in that region. A strategy that works against all local Red claims also works against a pass, by the monotonicity argument of Lemma~\ref{lem:prune}. The regions do not compete for a free cell, so a response in one region leaves the other strategy intact. Once both connections are complete, concatenating them through $s$ gives a walk with at most $e_1+e_2$ edges. Removing repeated vertices if necessary gives the stated crossing.
+\end{proof}
+
+For 28 of the 35 Red replies to \texttt{d3}, the verification specifies a second Blue move, then checks the two local games from the resulting position. The region budgets satisfy
+\[
+k_1+k_2\le8,\qquad e_1+e_2\le7.
+\]
+For example, after \texttt{d3}, \texttt{a1}, Blue plays \texttt{c5}. With \texttt{d3} as anchor, the local verification uses the following free cells:
+\begin{align*}
+U_{\rm top}={}&\{\texttt{c1,c2,c3,d1,d2,e1,e2,f1,f2}\},\\
+U_{\rm bot}={}&\{\texttt{a5,a6,b4,b5,b6,c4,c6,d4,d5,d6,e3,e4,e5,e6}\}.
+\end{align*}
+It allows both Blue stones when forming the route targets and applies \eqref{eq:blue}--\eqref{eq:red} with local budgets $(k_1,e_1)=(3,3)$ and $(k_2,e_2)=(5,4)$. Both values are $1$ with Red to move. This gives an eight-cell crossing using at most $2+3+5=10$ Blue placements in this branch. For the other seven first replies,
+\[
+\{\texttt{b6},\texttt{c5},\texttt{d1},\texttt{d2},\texttt{d4},\texttt{e2},\texttt{f1}\},
+\]
+the exact recurrence is run on the full board with target family $\mathcal P_8$ and nine placements left after the opening. All seven values are $1$. To cross-check the composition, a second implementation evaluates the full-board game directly for all 35 replies and also obtains $1$ in every case.
+
+Consequently Blue forces a crossing of at most eight cells by its tenth placement. In ordinary Hex an earlier crossing, even if longer, already wins within the placement cap. This proves
+\begin{equation}\label{eq:upper}
+\lambda(6)\le8,\qquad \delta(6)\le10.
+\end{equation}
+
+\section{The two lower bounds}
+
+\subsection{Red strategies from pairings}
+
+A pairing certificate consists of a matching $M$ on free cells with the property
+\begin{equation}\label{eq:pairing}
+\forall P\in\mathcal A(B,R,k)\quad
+\exists e\in M\quad e\subseteq P.
+\end{equation}
+For a length-only objective, take all targets disjoint from $R$ in place of $\mathcal A(B,R,k)$.
+
+\begin{lemma}[Pairing defense]\label{lem:pairs}
+If Blue is to move and \eqref{eq:pairing} holds, Red can prevent a Blue win under the stated cap or budget.
+\end{lemma}
+\begin{proof}
+When Blue claims an endpoint of a pair whose mate is free, Red claims that mate. On any other turn Red may claim an arbitrary free cell. Immediately before every Blue turn, each pair either has a Red endpoint or is entirely free. Therefore no Blue move completes a pair. This also holds on a last move when no Red reply is needed. Every initially viable target contains a pair, so it cannot be completed. The other targets have already been eliminated permanently.
+\end{proof}
+
+A defense need not have a pairing immediately. At an internal certificate node Red makes one specified legal move. The next node is chosen for every legal Blue move. A leaf switches to a pairing satisfying \eqref{eq:pairing}. Induction on this finite tree shows that the root is a defense, provided no Blue target is already complete at its internal positions. These conditions give a verifier that can check a defense without reproducing the search that discovered it.
+
+\subsection{Nine placements are insufficient}
+
+By the half-turn, it suffices to defend against the 18 first moves in columns $a,b,c$. For each of these moves Table~\ref{tab:replies} gives a legal first Red reply. Taking $\mathcal P=\mathcal P_9$ and $k=8$ after that reply, the exact recurrence returns $0$ for all 18 positions. If Blue wins in nine or fewer placements, the connected Blue cells contain a path of at most nine cells, and Lemma~\ref{lem:paths} implies that a target in $\mathcal P_9$ is complete. Thus $\delta(6)\ge10$.
+
+The same lower bound has a second form of evidence. An explicit defense certificate uses 124 internal nodes and 3,642 pairing leaves over the representative openings. At a leaf with current Blue set $B$, a candidate target $P$ that survives the Red cells is relevant precisely when $\card{P\cup B}\le9$. This is the placement condition in \eqref{eq:active}, since
+\[
+\card{P\cup B}=\card B+\card{P\setminus B}.
+\]
+The certificate checker enumerates the relevant path family independently of the recurrence and checks \eqref{eq:pairing} at every leaf.
+
+\paragraph{The compressed certificate.}
+Three opening branches can switch to pairings on Red's very first turn.
+Table~\ref{tab:delta-short} gives the replacements. The counts in the last column
+are computed after the prescribed Red move, using the entire Blue set in
+the budget test. For example, when the opening is \texttt{a2}, Red takes
+\texttt{b5}. The crossing down column \texttt{a} encounters the pair
+$\{18,30\}$, so Blue cannot complete that crossing regardless of how it
+orders the placements. Every other affordable induced target avoiding
+\texttt{b5} is covered by some listed pair. Replacing these three subtrees
+leaves 104 explicit internal replies and 3,044 pairing leaf occurrences,
+over all 18 half-turn representatives. The list of candidate targets
+contains all 848 induced crossings through nine cells, including crossings
+which omit the opening.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+Blue opening & Red reply & Pairs & Affordable targets & Original leaves\\
+\midrule
+\texttt{a2} (6) & \texttt{b5} (25) & 15 & 448 & 65\\
+\texttt{b2} (7) & \texttt{b5} (25) & 13 & 489 & 34\\
+\texttt{b3} (13) & \texttt{c4} (20) & 15 & 429 & 502\\
+\bottomrule
+\end{tabular}
+\caption{Single-reply replacements in the nine-placement defense.
+An affordable target avoids the specified Red reply and has at most
+nine cells when united with the opening.}
+\label{tab:delta-short}
+\end{table}
+
+\subsection{Seven cells are insufficient, even with more placements}
+
+For path length seven there is an explicit defense with no additional Blue placement cap. Its scope is all 36 openings, with a certificate tree for each. For example, after Blue \texttt{a1}, Red plays \texttt{e1} and uses the pairing in Table~\ref{tab:example}. The straight crossing down column $a$ contains pair 10, so Red answers any first attempt at either \texttt{a4} or \texttt{a5} by playing its mate. The argument for the other routes is the same once coverage is checked. There are 659 simple crossing sets of at most seven cells that stop at their first bottom cell and survive the Red stone on \texttt{e1}. Each contains both cells of one of the 14 displayed pairs.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}c*{6}{r}@{}}
+\toprule
+row & $a$ & $b$ & $c$ & $d$ & $e$ & $f$\\
+\midrule
+1 & B & -- & 1 & 2 & R & 3\\
+2 & -- & 4 & 5 & 2 & 3 & 6\\
+3 & 7 & 8 & 5 & 1 & 6 & 9\\
+4 & 10 & 8 & 4 & -- & 9 & 11\\
+5 & 10 & 7 & -- & 12 & 13 & 14\\
+6 & -- & -- & 12 & 13 & 11 & 14\\
+\bottomrule
+\end{tabular}
+\caption{A length-seven defense after Blue \texttt{a1} and Red \texttt{e1}. Identical numbers are paired.}
+\label{tab:example}
+\end{table}
+
+The full defense has 80 internal replies and 2,204 pairing leaves. Its direct verifier checks against 979 distinct simple crossing cell sets of length at most seven. Formal checking of the entire defense gives a statement about legal placements and geometric paths in Lean. This is described in Appendix~\ref{app:lean}. By Lemma~\ref{lem:pairs} and the certificate-tree condition, Red prevents every crossing of at most seven cells, even if Blue keeps playing after a longer crossing. This proves $\lambda(6)\ge 8$. Together with \eqref{eq:upper} and the placement lower bound it proves Theorem~\ref{thm:main}.
+
+\paragraph{Reusable seven-cell pairings.}
+A static template consists of one Red reply and one matching. The
+reply is legal for any opening outside its support, and the matching
+then consists entirely of free cells. It is enough to check the same
+coverage condition once for each template. The four rows in
+Table~\ref{tab:seven-book}, together with their half-turns, give 128
+template--opening incidences on 32 openings. Choosing the smallest
+applicable matching in this book gives eight pairs for 28 openings,
+nine for indices $11,24$, and thirteen for $5,30$. The remaining
+indices $10,15,20,25$ use adaptive defenses. The two representative
+adaptive trees reuse 28 and 9 matching templates, respectively.
+Their dictionaries have 335 and 109 pair entries. Together with the
+four static templates this gives 482 stored pair entries, alongside
+the instructions for selecting the replies and the matching.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+Red reply & Matching in row-major cell indices\\
+\midrule
+10 & 5--11, 8--21, 9--15, 13--26, 14--20, 18--31, 19--25, 24--30\\
+20 & 4--17, 5--11, 9--22, 10--16, 15--21, 18--31, 19--25, 24--30\\
+5 & 4--10, 9--15, 14--20, 19--25, 24--30, 3--16, 8--21, 13--26, 18--31\\
+31 & 6--12, 8--13, 9--14, 11--17, 16--22, 19--24, 21--27,\\
+ & 25--30, 26--32, 7--18, 10--23, 15--28, 20--33\\
+\bottomrule
+\end{tabular}
+\caption{The four static templates before rotation. An opening can
+use a row when it avoids the reply and every pair endpoint.}
+\label{tab:seven-book}
+\end{table}
+
+The coverage argument for the first row can also be seen geometrically.
+Take a shortest crossing with at most seven cells. It descends five
+rows in at most six steps, so it has exactly five downward edges and
+at most one horizontal edge. If it starts at index $5$, its next cell
+is $10$ or $11$. The former is Red and the latter completes a pair.
+Otherwise, in zero-based row and column coordinates, $r+c$ starts at
+most $4$ and ends at least $5$. A downward edge that first raises this
+quantity from $4$ to $5$ hits cell $10$ or completes one of the four
+listed vertical pairs across that cut. The other possibility is a
+rightward horizontal edge in an interior row. The preceding and
+following edges must go straight down, since a down-left edge on
+either side gives a chord. In the first interior row the horizontal
+edge hits $10$. In the next three it gives, respectively, pairs
+$\{8,21\}$, $\{13,26\}$ and $\{18,31\}$.
+
+\section{Joint optimality and the reply profile}
+
+\begin{corollary}\label{cor:joint}
+For positive integers $\ell$ and $b$, Blue can force a crossing of at most $\ell$ cells by its $b$th placement under Campbell's length-limited continuation rule if and only if
+\[
+\ell\ge8\qquad\text{and}\qquad b\ge10.
+\]
+\end{corollary}
+\begin{proof}
+A cap of at most seven is excluded by the length defense independently of the budget. If $b\le9$, a short crossing within that budget would imply an ordinary win by the same placement, contrary to the placement defense. The strategy of Section~3 attains the corner $(8,10)$, so it also works for every larger pair of bounds.
+\end{proof}
+
+We can ask how the placement budget depends on Red's first reply when Blue opens \texttt{d3}. For $\ell\ge6$ and $r\ne\texttt{d3}$ define
+\[
+m_\ell(r)=
+\min\{b\ge1: W_{\Blue}(\{\texttt{d3}\},\{r\},b-1)=1
+\text{ with target family }\mathcal P_\ell\}.
+\]
+The two implementations evaluate the positions for budgets six through ten and give the following distribution for $m_8$. No top-to-bottom crossing in six rows can use fewer than six cells, so lower budgets are excluded by geometry.
+
+\begin{center}
+\begin{tabular}{@{}r r l@{}}
+\toprule
+Minimum Blue placements & Replies & Red replies in the two highest groups\\
+\midrule
+7 & 22 & \\
+8 & 8 & \\
+9 & 4 & \texttt{c5}, \texttt{e1}, \texttt{e2}, \texttt{f1}\\
+10 & 1 & \texttt{d4}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This distribution holds for every cap $\ell\ge8$ and for ordinary Hex. A cap of eight never rules out a win by the eighth placement. With nine placements, the recurrence on $\mathcal P_9$ still rules out \texttt{d4}, whereas every other reply already admits a forced eight-cell crossing at that budget. At ten placements all replies admit one. Thus the short-path restriction imposes no extra placement after this opening, reply by reply.
+
+\subsection{A common seven-placement strategy for 22 replies}\label{sec:seven-d3}
+For every reply in the first row of the distribution, Blue's second
+move can be \texttt{c5}. The same local construction then obtains a
+crossing with seven cells by Blue's seventh placement. The 22 replies
+are
+\[
+\begin{gathered}
+\texttt{a1,a2,a3,a4,a5,a6,b1,b2,b3,b4,b5,}\
+\texttt{d5,d6,e3,e4,e5,e6,f2,f3,f4,f5,f6}.
+\end{gathered}
+\]
+Below \texttt{d3}, Blue secures one cell from each pair
+$\{\texttt{c4},\texttt{d4}\}$ and $\{\texttt{b6},\texttt{c6}\}$.
+Every choice gives a three-edge route through \texttt{c5}. Above
+\texttt{d3} use the two two-way connections through \texttt{d2} to
+$\{\texttt{d1},\texttt{e1}\}$ and through \texttt{e2} to
+$\{\texttt{e1},\texttt{f1}\}$. When the first local Red move
+leaves one of these connections untouched, take its middle cell
+and answer the next Red turn by taking a free endpoint. If that
+Red move takes \texttt{e1}, Blue takes \texttt{c2} and secures one
+cell from each pair $\{\texttt{c3},\texttt{d2}\}$ and
+$\{\texttt{c1},\texttt{d1}\}$. This connects to the top in three
+edges or fewer. It uses at most three further placements above
+the anchor and two below it. These free regions are disjoint, so
+Lemma~\ref{lem:compose} gives seven placements in all. The total
+route has at most seven cells.
+
+\paragraph{Six-cell exclusion.}
+The defense works against any legal Blue second move after
+\texttt{d3}, even in a stronger model in which Red receives no
+benefit from its first move. Write indices with the single
+base-36 digits \texttt{0--9,a--z}. In each row below, the first digit
+is the proposed Red reply and each subsequent token is a pair.
+Choose the first row whose reply and endpoints avoid Blue's
+second stone.
+\begin{center}
+\small
+\begin{verbatim}
+5 9k 4a qv lw rx ou jp 8e
+4 39 5a 8e bg hm ou dj sx ny tz
+k 4l qv 5w rx 39 gm ou jp bh
+a 9k qv lw bm rx hn ou jp 8e
+a ju kp 28 3v 49 qw lr io 7d 5b
+k io dj 28 3e 49 qv lw rx gm 5b
+k iu dj 28 3e 49 qv lw rx gm 5b
+k ou dp 28 3e 49 qv lw rx gm 5b
+k qv lw rx ju ep io 17 2d 38 gm 5b
+\end{verbatim}
+\end{center}
+The rows cover $18,7,3,2,1,1,1,1,1$ new second moves in order.
+A six-cell crossing visits each row exactly once, and its column
+either stays the same or drops by one at each step. For each of
+the 112 column sequences, each row of the book gives a Red reply
+on that route or a pair contained in it. A pair touched by the
+actual first Red stone is already blocked and can be removed. If
+the prescribed reply is already Red, Red can play any free
+cell. This establishes a cap-six defense for every actual Red
+first reply. Geometry also rules out winning in fewer than six
+placements, and winning on placement six requires a six-cell
+crossing. The least feasible pair is therefore $(7,7)$ for each
+of the 22 replies.
+
+\subsection{Two nine-placement replies}
+
+When Red replies \texttt{e1} to \texttt{d3}, the least feasible
+length--placement pair is $(8,9)$. The length-seven defense for
+\texttt{d3} begins by taking \texttt{e1}, and therefore prevents
+a crossing of at most seven cells in this position. The
+eight-placement lower bound and the eight-cell, nine-placement
+upper bound are given by the corresponding profile certificates.
+
+When Red replies \texttt{c5}, Blue can attain the same bounds
+with any of the second moves \texttt{b5,d2,e2}. The second move
+\texttt{c4} leaves genuine holes in the nine-placement strategy.
+Red can follow with any of \texttt{b5,a6,b6} and prevent a
+crossing of at most eight cells through Blue's ninth placement.
+These certificates give concrete continuations for the
+four second moves named here.
+
+\subsection{The costly first reply}\label{sec:d4}
+The full-board recurrence also determines the possible second
+Blue moves at the $(8,10)$ deadline after \texttt{d3,d4}.
+Of the 34 legal choices, only \texttt{c4} wins. Thirty choices can
+be excluded by Red pairing certificates. Among the four remaining
+choices, the recurrence gives a win for \texttt{c4} and losses
+for \texttt{e3,e4,b5}. The restriction is on play that meets the
+specified length and placement bounds. It gives an explicit
+reason to single out this branch when searching for a smaller
+winning strategy.
+
+\section{The ordinary placement number on the height-five strip}\label{sec:strip}
+
+We now take rows $1,\ldots,5$ and integer columns, with Blue
+again joining the two boundary rows. A downward step preserves
+the column or decreases it by one. Blue plays first and every
+placement counts. Casco, Pacifico and Sanhueza proved
+$\lambda(5\times\infty)=5$ and left the ordinary placement number
+between six and seven \cite[Sections 5--6]{casco}.
+
+\begin{theorem}\label{thm:strip}
+On the height-five infinite Hex strip,
+$\delta(5\times\infty)=6$. A winning strategy for this budget
+uses only seven consecutive columns.
+\end{theorem}
+
+\begin{proof}[Proof of the lower bound]
+A crossing by Blue's fifth placement uses exactly one Blue stone in
+every row, including the opening. Its consecutive stones follow
+downward steps, oriented from top to bottom. By a half-turn, the
+opening $(r,c)$ has $r\le 3$. Red takes $(r+2,c-1)$. Any five-cell
+crossing through the opening must use this cell or both endpoints
+of one of the two pairs
+\[
+\{(r+1,c),(r+2,c)\},\qquad
+\{(r+1,c-1),(r+2,c-2)\}.
+\]
+Indeed, on the next two rows the column can decrease by zero,
+one, or two, and the middle case hits the Red stone.
+Red defends the disjoint pairs by taking the free mate.
+If no mate is needed, Red may make a spare placement arbitrarily
+far away. This works on the entire strip, since the two steps
+are forced to remain near the opening even when Blue plays
+elsewhere.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound]
+Label seven consecutive columns \texttt{a} through \texttt{g}.
+Blue opens at \texttt{d3}. If Red's first placement is inside
+the window, rotate about \texttt{d3} if necessary to put it in rows
+1--2 or at \texttt{a3,b3,c3}. If that placement is outside the
+window, keep the displayed orientation. Every exterior Red move
+has the effect of a pass in the window. Blue's second placement is
+\texttt{e2} against \texttt{d1} or \texttt{d2}, \texttt{c4}
+against \texttt{e1}, and \texttt{d2} in all other normalized cases.
+
+In the first and third cases write $x$ for the second Blue stone.
+The top pair $T$ is $\{\texttt{e1},\texttt{f1}\}$ when
+$x=\texttt{e2}$ and $\{\texttt{d1},\texttt{e1}\}$ when
+$x=\texttt{d2}$. Either of its cells connects $x$ to the top.
+If Red's next move hits $T$, take the mate and handle the following
+Red move by the following rule. Otherwise apply the rule to
+the current Red move, with $T$ still unresolved.
+\[
+\begin{array}{lll}
+\text{Red move} & \text{Blue takes} & \text{Lower pairs}\\
+\midrule
+\text{outside }\{\texttt{c4},\texttt{b5},\texttt{c5}\}
+  &\texttt{c4}&\{\texttt{b5},\texttt{c5}\}\\
+\text{inside }\{\texttt{c4},\texttt{b5},\texttt{c5}\}
+  &\texttt{e4}&\{\texttt{d4},\texttt{e3}\},\quad
+                  \{\texttt{d5},\texttt{e5}\}
+\end{array}
+\]
+Together with the unresolved top pair, these are disjoint empty
+pairs. With Red to play, Blue can secure one stone from each in
+one turn per pair. If Red enters an unresolved pair, take the
+mate. Otherwise take a cell from any unresolved pair.
+The \texttt{c4} branch connects directly through that cell and
+the chosen bottom cell. In the \texttt{e4} branch a selected
+\texttt{d4} connects to \texttt{d3}, and a selected
+\texttt{e3} connects to \texttt{d3} and \texttt{e4}.
+Both bottom choices connect to \texttt{e4}. The two initial
+placements, one pivot, and at most three pair placements give
+the budget six.
+
+It remains to consider Red's \texttt{e1} and Blue's
+\texttt{c4}. The bottom pair is $\{\texttt{b5},\texttt{c5}\}$.
+There are two disjoint top regions, each consisting of a pivot and
+two pairs:
+\[
+\begin{array}{lll}
+\text{Pivot} & \text{First pair} & \text{Second pair}\\
+\midrule
+\texttt{c2} & \{\texttt{c1},\texttt{d1}\}&
+               \{\texttt{c3},\texttt{d2}\}\\
+\texttt{f2} & \{\texttt{f1},\texttt{g1}\}&
+               \{\texttt{e2},\texttt{e3}\}
+\end{array}
+\]
+If Red attacks the bottom pair, take the mate first. The next Red
+move then touches at most one of the top regions. Otherwise Red's
+current move touches at most one of them and the bottom pair remains
+free. Take the untouched pivot and resolve its two pairs and the
+bottom pair if necessary. For the first row of the table, \texttt{c3}
+leads directly to \texttt{c4}, while \texttt{d2} leads there via
+\texttt{d3}. For the second row, either interior choice reaches
+\texttt{d3} from \texttt{f2}, and \texttt{d3} is adjacent to
+\texttt{c4}. Each choice from the first pair connects to the pivot,
+and either bottom choice connects to \texttt{c4}. Again there are
+at most six placements. All paths stay in the prescribed columns.
+The rule handles exterior Red plays directly, and a finite set of
+Red stones cannot connect the two unbounded ends of the strip.
+\end{proof}
+
+The local construction gives the same deadline in the finite
+five-by-seven rectangle. An early Red crossing there would require
+at least seven Red stones, while Red has at most five turns before
+the deadline. A separate replay enumerates the 80 induced five-cell
+targets and 106 induced six-cell targets of the rectangle. It tests
+all 34 possible interior first replies and one outside class with
+a pass as an option on each subsequent Red turn.
+
+
+\section{Joint bounds on the height-six strip}\label{sec:six-strip}
+Here rows are numbered zero through five. The horizontal coordinate is any
+integer. We keep the definitions of crossing length and total Blue
+placements. The first theorem in this section is proved by an analytic
+reduction and finite computation. Its verification uses the companion strip
+checkers rather than the Lean proofs for the earlier results.
+
+\begin{theorem}
+On the empty six-row strip the minimal feasible pairs, in coordinatewise
+order, are $(7,9)$ and $(8,8)$. Of the fixed six-row rectangles that admit
+the pair $(7,9)$, the smallest has ten columns.
+\end{theorem}
+
+\subsection{The residual game}
+Write $B,R$ for the occupied sets and $k$ for the remaining Blue budget.
+Consider all crossing paths with at most $L$ cells. A path can be trimmed
+to meet the boundary rows only at its ends, and shortcuts along chords
+cannot increase either length or the number of missing Blue stones.
+It is therefore enough to consider trimmed induced paths. A target is
+the set $P\setminus B$ of free cells of such a path $P$, provided
+$P\cap R=\varnothing$ and $|P\setminus B|\le k$. Retain the inclusion-minimal
+targets. An empty target is a win and an empty target family is a hold.
+
+A Blue move deletes its cell from each target, reduces $k$ by one and
+drops unaffordable targets. A Red move discards the targets containing its
+cell. Both updates preserve the irrelevance of strict supersets. A target
+that is already unaffordable cannot become affordable, because one Blue
+move supplies at most one of its missing stones. Backward induction gives
+an existential move test on Blue turns and a universal move test on Red
+turns. A move outside the target support acts as a pass, spending one
+of Blue's turns if Blue makes it. Adding targets or shrinking them can
+only help Blue. A supported move consequently weakly improves on a pass
+for its mover, which justifies restricting the finite recursion to its
+support. A legal exterior reply to a finite board's strategy is handled
+by the pass case. The deployed checkers cache positions and omit
+inclusion-redundant targets.
+
+\subsection{Why distant moves are covered}
+For the defense at $(7,8)$ use the coordinate $t(x,y)=2x+y$.
+A trimmed path of length at most seven has five down steps and at most
+one horizontal step. There are 32 six-cell and 64 seven-cell shapes up
+to horizontal translation. Their $t$-spans are at most five and seven.
+The checker enumerates these shapes directly.
+
+Translate and half-turn the opening to $a=(0,j)$ for $j=0,1,2$. Red
+answers $r=(-1,j+2)$. Reflection $(x,y)\mapsto(j-x-y,y)$ fixes both
+stones, so the second Blue stone $b$ can be taken to satisfy $t(b)\ge j$.
+The supplied second Red reply is within two $t$-units of $a$ or $b$.
+
+After Blue's third move $c$, five placements remain. Every affordable
+six-cell target contains at least one Blue stone, and every affordable
+seven-cell target contains at least two. If $c$ is more than twelve
+$t$-units from both other Blue stones, paths through it form a separate
+six-cell target family, lying within five units of $c$. Earlier target
+families lie within seven units of the other stones. Neither existing
+Red stone affects the separate family. Move $c$ to thirteen or fourteen
+units past $b$, preserving its row and the parity of $t$.
+
+If $t(b)-j>26$, compress that gap to 25 or 26 with the same parity.
+Move a nearby Red reply with its anchor and move a non-isolated third
+Blue stone with the anchor within twelve units of it. The occupied
+groups stay disjoint in the target game: a group with two Blue stones
+reaches at most $12+7=19$ from its anchor, and the singleton group's
+targets reach at most five. The sum is less than either compressed
+gap. The isolated case uses the separate-family rule above.
+The move of each group is a horizontal translation, preserving all
+target edges and incidences within that group. This accounts for
+crossings that bypass the first stone, and the Red reply is chosen
+before Blue's third move. Later moves outside the finite support are
+covered by the residual game.
+
+\subsection{Finite checks}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Board & Objective & Replay \\
+\midrule
+Six by ten & $(7,9)$ & Blue win, all first Red replies and pass \\
+Six by nine & $(7,9)$ & Red hold, 27 opening classes and 1,404 second moves \\
+Six-row strip & $(7,8)$ & Red hold, 27,699 third-move representatives \\
+Six by eight & $(8,8)$ & Blue win, all first Red replies and pass \\
+\bottomrule
+\end{tabular}
+\end{center}
+The witness on ten columns opens at \texttt{e2} in the checker
+coordinates. Red's nine-column reply book covers all openings up to
+half-turn symmetry. Finite-board wins extend to the strip via the pass
+case, and winning on fewer than nine columns would also give a win on
+nine columns. This proves the width assertion. Stromquist's pairing
+defense excludes six-cell crossings on the empty height-six strip
+\cite{stromquist}. The hold at $(7,8)$ also excludes any crossing by
+placement seven. The two wins are therefore the minimal bounds.
+
+\section{Conclusion}
+
+The six-by-six board gives a strict separation between the length and placement parameters. Its feasible bound pairs have a least element, $(8,10)$, in the componentwise order. The separation is therefore compatible with simultaneous optimality. The obstruction to seven cells comes from a Red defense that survives arbitrary legal play, while the obstruction to nine placements rules out every Blue crossing through Blue's ninth placement, regardless of how many of those stones the crossing would use.
+
+The reply profile identifies where the placement cost arises for a specific optimal opening. Thirty-four replies to \texttt{d3} permit an eight-cell crossing within nine placements, and \texttt{d4} alone forces the tenth. For other board sizes the same finite-game reduction, region composition, and pairing rule remain valid. New strategies or certificates are needed to determine the corresponding optima. The height-five strip gives another separation, with path length five and placement count six. Both the finite-board and the strip placement lower bounds account for every stone placed, including stones outside the crossing.
+
+On the height-six strip, the two coordinates trade off: the cap of seven requires an extra placement compared with ordinary play. The main finite-board result and the two strip results concern distinct boards and use the same two objectives.
+
+\appendix
+\section{Finite data and independent verification}\label{app:data}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}c*{6}{c}@{}}
+\toprule
+Blue column $\backslash$ row & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+$a$ & d4 & e2 & d4 & c3 & e2 & c3 \\
+$b$ & d4 & d3 & d4 & d3 & c4 & d4 \\
+$c$ & d4 & d3 & c4 & c3 & d3 & d4 \\
+\bottomrule
+\end{tabular}
+\caption{First Red replies that prevent a Blue win within nine placements.}
+\label{tab:replies}
+\end{table}
+
+The primary C++ implementation enumerates induced routes directly, composes 28 pairs of local connections, and checks the seven remaining upper-bound branches and the 18 placement lower-bound branches on the full board. The second C++ implementation generates simple crossing paths, minimizes the family by set containment, and runs the full-board recurrence on all 35 upper-bound branches and the 18 placement lower-bound branches. The implementations share the mathematical recurrence and the target positions but construct the path families separately.
+
+The separate Python defense checkers inspect explicit Red strategy trees. For the seven-cell defense the checker stops routes at their first bottom cell and checks the 979 resulting simple crossing sets directly. For the nine-placement defense its route enumeration yields 21,916 simple crossing sets before minimizing them to 848 targets. Both check legality, exhaustive coverage of internal Blue replies, and the pair condition at each leaf.
+
+\section{Lean formalization of the game certificates}\label{app:lean}
+
+The formal development uses the Lean 4.33.1 kernel. Its scope can be described by three proof obligations.
+
+\begin{enumerate}
+\item \textbf{Geometry to goals.} A geometric crossing is a list of distinct, adjacent Blue cells with the required endpoints. Coverage through eight cells is established by the following theorem in \texttt{PathSound.lean}.
+\begin{quote}
+\small\verb|shortPaths_coversEveryRoute|.
+\end{quote}
+The bridge from crossings to target sets, \texttt{geometricWin\_edge}, filters that list by length to get \texttt{routesThrough 7}. A separate cutoff-independent development formalizes the shortcut argument in Lemma~\ref{lem:paths}. If $v_i$ and $v_j$ are adjacent for $j>i+1$, the edge between them shortens the walk while retaining a sublist of its vertices. Induction on length yields an induced crossing. The theorem \texttt{inducedPaths\_cover\_crossing} proves coverage for arbitrary cutoffs on the six-by-six board.
+\item \textbf{Certificates to strategies.} At a reply node the checker validates the specified Red move, the absence of an already completed target, and a continuation for every legal Blue reply. At a leaf it checks that the pairs are free and disjoint and that every active target is blocked by Red or contains a whole pair. The fast check stores cell sets as bit masks. The equivalence theorem \texttt{checkMaskPlan\_eq} justifies reasoning about membership and containment using the corresponding bits. The soundness theorem \texttt{checkBoundPlan\_safe} turns successful checks into defenses against the listed targets. With the half-turn symmetry used for one opening, \texttt{allOpenings} then gives
+\begin{quote}
+\small\verb|forall opening < 36, SafeBound 36 (routesThrough 7)|\\
+\verb|  35 .red [opening] []|.
+\end{quote}
+Here 36 is the Blue placement cap and 35 is the remaining total number of placements after the opening. The cap of 36 is vacuous on the 36-cell board.
+\item \textbf{Strategy to geometric safety.} The resulting theorem, \texttt{lambdaSixAtLeastEight}, has the type
+\begin{quote}
+\small\texttt{GeometricSafe 36 7 36 .blue [] []}.
+\end{quote}
+This proposition gives Red a defense from the empty board against every geometric crossing of at most seven cells. To spell out the quantifiers, write $G(B,R)$ for the geometric Blue goal, $S_j^t(B,R)$ for safety over the next $j$ placements with side $t$ to move, and $U=V\setminus(B\cup R)$. With the placement budget set to the size of the board, the reachable-state clauses specialize to
+\begin{align*}
+S_0^t(B,R)&\iff\neg G(B,R),\\
+S_{j+1}^{\Blue}(B,R)&\iff
+  \neg G(B,R)\ \land\
+  \bigl(\forall x\in U,\ S_j^{\Red}(B\cup\{x\},R)\bigr),\\
+S_{j+1}^{\Red}(B,R)&\iff
+  \neg G(B,R)\ \land\
+  \bigl(U=\varnothing\ \lor\ \exists x\in U,\ S_j^{\Blue}(B,R\cup\{x\})\bigr).
+\end{align*}
+The theorem establishes $S_{36}^{\Blue}(\varnothing,\varnothing)$. Thus the kernel checks a defense against every legal Blue continuation.
+\end{enumerate}
+
+\subsection{The data evaluated by the kernel}
+
+Number a cell in column $c$ and row $r$ by $6(r-1)+c$, with columns numbered from zero. Thus \texttt{a1} is 0, \texttt{e1} is 4, and \texttt{d3} is 15. The route enumerator starts at indices $0,\ldots,5$ with a budget of seven edges and uses the adjacency rule in Section~2. It stores the path in reverse order, returns it on reaching the bottom, and otherwise extends it only when the next cell is outside the top row, absent from the path, and nonadjacent to all earlier cells except the current head. The stored route list is checked by \verb|shortPaths_eq_routeData|, which proves equality with this enumeration by kernel evaluation. The theorem \verb|pathsSeven_eq_data| then identifies the length-seven filter with the corresponding stored list. Finally \verb|masksSeven_eq_data| proves that mapping every entry to its mask gives the exact list of integers used in the fast checker. The list has 306 distinct entries, of which 112 have six bits set and 194 have seven.
+
+For a set of cell indices $X$, write $m(X)=\sum_{i\in X}2^i$, and write $\mathbin{\&}$ for bitwise intersection. At a paired leaf, let $r$ be the prescribed Red move and $M$ the specified pairs. The checker first tests that $r$ and every pair endpoint are in $\{0,\ldots,35\}$, mutually distinct, and absent from both occupied sets. It then tests, for each target $P$ in the stored list, the Boolean disjunction
+\begin{equation}\label{eq:mask-audit}
+  \bigl(m(P)\mathbin{\&}m(R\cup\{r\})\ne0\bigr)
+  \ \lor\
+  \bigvee_{e\in M}\bigl(m(P)\mathbin{\&}m(e)=m(e)\bigr).
+\end{equation}
+The first test checks all endpoints at once. The second checks each target in turn. Since each index is below 36, its bit is exact in Lean's 64-bit representation. Equation~\eqref{eq:mask-audit} is equivalent to $P$ meeting a Red stone or containing a full pair. In particular, a fully Blue target cannot pass it.
+
+An explicit reply node with positive recursion fuel first checks that $r$ is free and no target is contained in $B$. It then iterates over $p=0,\ldots,35$. For each $p$ it either sees an occupied cell after $r$, or finds an entry labelled $p$ whose child succeeds on $(B\cup\{p\},R\cup\{r\})$ with fuel reduced by one. At zero fuel an explicit reply fails, and a paired leaf still uses \eqref{eq:mask-audit}. These are the two cases of \verb|checkMaskPlan|. The theorem \verb|checkMaskPlan_eq| transfers its result to the list checker with Blue budget 36. In \verb|checkBoundPlan_safe| the pairing lemma supplies safety through any remaining legal play at a leaf, and induction on the checker fuel handles the explicit replies. Thus the root's checker fuel of 8 and the remaining game horizon of 35 play different roles.
+
+\subsection{Worked kernel checks}
+
+For opening \texttt{a1}, the Lean object \verb|plan0| in \texttt{Lambda7BranchOrdinary.lean} is a single leaf. Its prescribed Red move is 4. The 28 pair endpoints in Table~\ref{tab:example} are distinct and exclude both 0 and 4, so the availability test succeeds. On the straight path down column $a$, the mask is $1090785345$. Its intersection with the Red mask $16$ is zero, while its intersection with the mask of pair 10, $\{18,24\}$, is $17039360$, the full pair mask. That target passes by the second clause of \eqref{eq:mask-audit}. The straight path down column $e$ has mask $17452565520$ and its intersection with $16$ is $16$. That target passes by the first clause. Of the 306 target masks, 79 meet the Red stone and the remaining 227 contain a listed pair. These checks give the kernel result \verb|checked0|.
+
+The root at \texttt{d3} illustrates explicit branching. In \texttt{Lambda7Branch15.lean}, \verb|plan15| first plays at index 4. The position initially contains just one Blue stone, so none of the targets is complete. After Red plays 4, the child labels are precisely all 34 indices other than 4 and 15. The child labelled 0 checks the position with Blue at $\{0,15\}$ and Red at $\{4\}$, with fuel 7. It prescribes Red 27 and 13 pairs. The Red mask is now $2^4+2^{27}=134217744$. Exactly 124 targets meet that mask and the other 182 contain a whole pair from this child. The root succeeds when all its children pass. This is the computation in \verb|checked15|. The companion file \texttt{AuditExamples.lean} checks the branch labels and the numerical tallies in both examples.
+
+\subsection{Locating every opening case}
+
+For each of the 35 directly checked opening indices $i$, the Boolean claim is that \verb|checkBoundPlan| on the seven-cell targets, checker fuel 8, Blue list $[i]$, and empty Red list returns true on \verb|plani|. The source locations for the corresponding checks and the remaining symmetry case are as follows.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Opening indices & Lean source \\
+\midrule
+All except $10,15,20,25$ & \texttt{Lambda7BranchOrdinary.lean}\\
+$10$ & \texttt{Lambda7Branch10.lean}\\
+$15$ & \texttt{Lambda7Branch15.lean}\\
+$20$ & \texttt{Lambda7Branch20.lean}\\
+$25$ & \texttt{Lambda7Complete.lean}, using the half-turn\\
+\bottomrule
+\end{tabular}
+\end{center}
+The half-turn maps $i$ to $35-i$ and swaps the two Blue boundary rows. Reversing the rotated path restores its top-to-bottom orientation. Hence the targets are preserved as sets. The rotation sends opening 10 to 25, and \verb|safeBound_halfTurn| transports the defense through all subsequent positions. In every other case the source gives the certificate and its check. The theorem \verb|allOpenings| combines the 36 cases. Then \verb|lambda7_from_strategies| uses the absence of a crossing on the empty board and the geometry-to-goal implication to conclude geometric safety.
+
+The nine-placement JSON certificate uses the representatives with row-major indices $0$ through $17$. The reply table in the main text instead uses columns $a$ through $c$. Both sets contain exactly one representative of every half-turn pair.
+
+\subsection{Nine placements and the compressed defense}
+
+The theorem \verb|deltaSixAtLeastTen| in \texttt{DeltaComplete.lean}
+has type
+\begin{quote}
+\small\verb|GeometricSafe 9 36 36 .blue [] []|.
+\end{quote}
+The three arguments are the Blue placement budget, the crossing
+length cap, and the total game horizon. At budget nine, a path
+owned by Blue has at most nine cells. The cap of 36 therefore
+covers every ordinary Blue crossing within that budget. The
+theorem starts from the empty board, before either color has played.
+
+The target list is the 848 induced routes through nine cells.
+The kernel checks equality of the stored list with the path
+enumerator one starting cell at a time. For each route index
+$i$, the fast leaf checker marks the $i$th bit when the route
+is covered by a Red stone or a pair. It independently marks the
+routes that fit in the placement budget. To do so, it starts with
+bitsets for bounds on route length. On reading an occupied Blue
+cell, the remaining allowance for a route increases by one
+exactly when the route contains that cell. For sets of distinct
+cells this tests $\card{P}+\card B-\card{P\cap B}\le9$.
+The soundness argument shows that the resulting inclusion of
+bitsets implies the pair condition of Lemma~\ref{lem:pairs} for
+every affordable route. At a reply node, all legal Blue moves
+must have checked children. Fewer than six Blue stones have
+been played at each such node, so there cannot yet be a complete
+crossing. The formal proof establishes those facts for every
+adaptive node.
+
+\verb|DeltaStatic.lean| contains the three replacements in
+Table~\ref{tab:delta-short}. The files \texttt{DeltaRoot0.lean}
+through \texttt{DeltaRoot17.lean} prove all representative
+opening cases. The verified route table is closed under a
+half-turn. The kernel checks a transformed route index for
+every entry, and the symmetry theorem transports the safety
+property through the corresponding rotation of the legal moves.
+Combining the 18 cases gives a defense for each of the 36 first
+moves. The cutoff-independent geometric coverage lemma and the
+clamp from nine-cell crossings to arbitrary ordinary crossings
+yield the stated conclusion.
+
+\subsection{Compression of the seven-cell proof and the local corner}
+
+\verb|lambdaSixAtLeastEightCompressed| in
+\texttt{CompressedSeven.lean} uses the 32 static cases and the
+two adaptive dictionaries with their half-turns. Its type is
+\verb|GeometricSafe 36 7 36 .blue [] []|, as in the original
+length proof. The kernel checks the 128 incidences in the
+static book. An exact search also proves optimality within the
+static format. For each uncovered route, it branches on every
+pair of its free cells. This covers every possible matching
+because some pair must be wholly contained in that route.
+Selection removes the pair endpoints and discharges every
+route covered by that pair. The search can also stop when there
+are more uncovered routes with mutually disjoint candidate-pair
+sets than remaining pairs. This separate C++ replay excludes
+seven, eight, and twelve pairs in the three respective groups,
+and excludes a full matching of up to 17 pairs at the four
+openings requiring adaptive play. Lean also proves the
+soundness of that exhaustive search and checks its finite
+refutations using native evaluation. The exact classification
+therefore depends on the native-decision computation, while
+the positive static book and both complete lower-bound
+strategies are checked by kernel reduction.
+
+\verb|D3Six.d3_six_geometric| proves six-cell safety for all
+first Red replies and all remaining horizons. The nine-row
+book in Section~\ref{sec:seven-d3} is checked against the
+complete six-cell target family. The Lean result
+\verb|D3Seven.common_seven| checks a winning strategy with five
+remaining Blue placements after \texttt{c5}. Its game
+predicate quantifies over each legal Red move. Its success
+condition is the existence of a geometric crossing of at most
+seven cells among actual Blue stones. The strategy and both
+lower bounds are combined in \verb|D3.exact_seven_corner|,
+and the reply list is checked to contain 22 distinct cells.
+
+The geometric game conclusions use only the standard axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\subsection{The common upper bound and the unique continuation}
+
+The Lean theorem \verb|CampbellUpper.joint_upper_from_empty| in
+\texttt{CompleteUpper.lean} starts from the empty board.
+It chooses a legal Blue opening and then establishes
+\verb|BoardWin 8 9|, with Red to move and nine Blue placements
+still available. Its witness is \texttt{d3}. This predicate
+uses the same geometric crossing condition as the lower
+bounds. Every unfinished state must admit a legal Red move,
+and every legal Red move must admit a legal Blue answer.
+The winning branch checks the claimed route cell by cell.
+Together with the two lower bounds, this establishes the
+two optimal values on the same alternating geometric board.
+
+For the 28 regional cases, the proof checks local routes
+and the composition of disjoint free regions. For the seven
+exceptional replies it instead checks finite directed acyclic
+graphs of winning subpositions. At a node, each listed
+Blue move leads to a certified child. For every possible
+Red claim in the current region, some such move and its
+child avoid the claimed cell. Red moves outside the region
+are harmless. Edges decrease the remaining Blue budget.
+Leaves witness an actual short crossing. This is a sufficient
+certificate for the game independent of the search used to
+find it. In particular, the \texttt{d4,c4} continuation was
+checked this way after Blue's \texttt{d3}.
+
+On the other side of the same position, the theorem
+\verb|D4Exclusions.onlyC4| rules out all 33 other legal
+second Blue moves for the deadline of ten placements and
+the cap of eight cells. Thirty use single-reply pairing
+certificates. The other three need adaptive defenses. Red's
+next move is \texttt{d2} against either \texttt{e3} or
+\texttt{e4}, and \texttt{c4} against \texttt{b5}.
+Within those defenses the respective internal-reply and
+pairing-leaf counts are $(5,144)$, $(5,138)$, and
+$(41,1034)$ before sharing repeated plans.
+
+\subsection{The reply profile and the infinite strip}
+
+For the reply profile, \verb|D3.exact_seven_corner| handles
+the 22 replies with least budget seven. The lower bounds
+\verb|ProfileLower.blocks_through_7| and
+\verb|ProfileLower.blocks_through_8| apply to eight and four
+replies, respectively, with a path cap equal to the board size.
+The corresponding wins, at budgets eight and nine and at
+length cap eight, are \verb|CampbellUpper.profile_upper_8| and
+\verb|CampbellUpper.profile_upper_9|. The theorem \verb|blocks_through_9_after_d4| derives the
+conditional lower bound from the checked nine-placement defense.
+This and the joint upper certificate
+give the budget ten for the last reply. These proofs check
+the entire distribution through the same geometric crossing
+objective.
+
+For the strip, \verb|StripHex.Cell| is the product of the
+five row indices and the integers. The moves quantify over
+all integer columns. \verb|StripLower.stripFiveLower| shows that
+no opening guarantees a crossing within four further Blue
+placements. It extracts a five-row route from any purported
+early crossing, gives a legal Red reply in either orientation,
+and implements the two-pair defense. On an otherwise
+unconstrained Red turn, a spare free cell exists because the
+current sets are finite and the strip is unbounded.
+
+\verb|Upper.stripFiveUpper| gives a winning opening at the
+central row and at most five further Blue placements. Its
+certificate uses a support of 21 cells, with a local pass choice
+for each Red move outside the window. The transfer proof
+tracks the actual Blue stones and checks that the proposed
+Blue move is legal against the actual Red set. The terminal
+objective is an actual simple top-to-bottom crossing in the
+unbounded board. \verb|stripFivePlacementThreshold| states the
+combined placement threshold for all natural-number budgets.
+
+\section{Reproduction and research provenance}
+
+The companion archive \texttt{campbell-hex-6x6-reproduction.zip} contains source, strategy certificates, and replay commands. The earlier audit edition embeds this ZIP. It is also available as a separate file in the \href{https://github.com/cj-55m/lean-open-problems/pull/1}{public archive of the six-by-six result}. From the extracted archive directory, run
+\begin{verbatim}
+c++ -O3 -std=c++17 verify_hex6.cpp -o verify_hex6
+./verify_hex6
+sh replay_independent.sh
+sh replay_d3_profile.sh
+sh replay_d3_second_moves.sh
+python3 verify_route_counts.py
+python3 verify_lambda7.py
+python3 verify_delta9.py --compressed
+sh delta-formal/replay_delta_lower.sh
+sh lambda-compression/replay.sh
+sh static-minima-formal/replay.sh
+sh d3-formal/replay.sh
+sh upper-formal/replay.sh
+sh d4-exclusions/replay.sh
+sh profile-lower/replay.sh --with-c5
+sh strip/replay_strip.sh
+python3 strip/verify_strip.py
+\end{verbatim}
+For the Lean replays, use Lean 4.33.1 on the path or set \texttt{LEAN\_BINARY}. Each replay builds the modules in a fresh temporary directory. The static pairing optimum can be reproduced by compiling \texttt{lambda-compression/verify\_static\_minima.cpp} with C++20 and running the resulting executable.
+
+The additional height-six strip checks use \verb|sh replay.sh| in the companion strip-six archive. The code was rebuilt and replayed separately.
+
+\paragraph{Use of AI.}
+The contributor directed the research. Sixteen Codex subagents using GPT-6.2 Astra and GPT-6.2 Sol participated in the broader round, including screening candidate problems. For the Hex problem, Codex agents investigated the literature, searched for upper and lower bounds, developed separate verification implementations, and produced and formalized the short-path defense certificate. Two batches of 100 Codex worker tasks generated candidate simplifications, the strip strategy, and additional proof obligations. GPT-6.2 Astra and Sol were used to review, implement and check the proofs. Codex also drafted and revised this manuscript. The computational replays, strategy-certificate checks, and Lean kernel proof are reported separately. Before release the named contributor must confirm and disclose the scope of their own review and understanding.
+
+\begin{thebibliography}{9}
+\bibitem{campbell}
+G.~Campbell, On optimal play in the game of Hex,
+\emph{Integers} \textbf{4} (2004), G02.
+\href{https://math.colgate.edu/~integers/eg2/eg2.pdf}{Article}.
+\bibitem{casco}
+S.~Casco, M.~J. Pacifico and D.~Sanhueza,
+Optimal play in Hex on finite and infinite boards,
+\href{https://arxiv.org/abs/2607.28138}{arXiv:2607.28138}, 2026.
+\bibitem{hzy}
+HZY, Analysis of the length of optimal games of Hex game using alphazero-like AI,
+2024. \href{https://dev.to/hzyhhzy/analysis-of-the-length-of-optimal-games-of-hex-game-using-alphazero-like-ai-16n7}{Public report}.
+\bibitem{hayward}
+R.~B. Hayward, Winning 6x6 Hex openings,
+\href{https://webdocs.cs.ualberta.ca/~hayward/396/6x6open.pdf}{strategy diagrams}.
+\bibitem{hayward7}
+R.~Hayward, Y.~Björnsson, M.~Johanson, M.~Kan, N.~Po and J.~van Rijswijck,
+Solving $7\times7$ Hex with domination, fill-in, and virtual connections,
+\emph{Theoretical Computer Science} \textbf{349} (2005), 123--139.
+\href{https://doi.org/10.1016/j.tcs.2005.09.042}{Article}.
+\bibitem{stromquist} W. Stromquist, Winning paths in $N$-by-infinity Hex, \emph{Integers} 7 (2007), G05.
+\end{thebibliography}
+\end{document}
